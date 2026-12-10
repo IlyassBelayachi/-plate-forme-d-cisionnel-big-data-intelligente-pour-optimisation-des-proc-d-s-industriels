@@ -1,0 +1,202 @@
+=== 1. TEMPS ===
+Début : 2019-03-06 10:52:33 | Fin : 2019-03-06 14:47:20
+Écarts entre lignes (secondes), fréquence :
+time_stamp
+1.0    14059
+0.0       14
+2.0       14
+Name: count, dtype: int64
+Horodatages dupliqués : 14
+Lignes entièrement dupliquées hors temps : 0
+
+=== 2. LISTE COMPLÈTE DES COLONNES ===
+0 time_stamp
+1 AmbientConditions.AmbientHumidity.U.Actual
+2 AmbientConditions.AmbientTemperature.U.Actual
+3 Machine1.RawMaterial.Property1
+4 Machine1.RawMaterial.Property2
+5 Machine1.RawMaterial.Property3
+6 Machine1.RawMaterial.Property4
+7 Machine1.RawMaterialFeederParameter.U.Actual
+8 Machine1.Zone1Temperature.C.Actual
+9 Machine1.Zone2Temperature.C.Actual
+10 Machine1.MotorAmperage.U.Actual
+11 Machine1.MotorRPM.C.Actual
+12 Machine1.MaterialPressure.U.Actual
+13 Machine1.MaterialTemperature.U.Actual
+14 Machine1.ExitZoneTemperature.C.Actual
+15 Machine2.RawMaterial.Property1
+16 Machine2.RawMaterial.Property2
+17 Machine2.RawMaterial.Property3
+18 Machine2.RawMaterial.Property4
+19 Machine2.RawMaterialFeederParameter.U.Actual
+20 Machine2.Zone1Temperature.C.Actual
+21 Machine2.Zone2Temperature.C.Actual
+22 Machine2.MotorAmperage.U.Actual
+23 Machine2.MotorRPM.C.Actual
+24 Machine2.MaterialPressure.U.Actual
+25 Machine2.MaterialTemperature.U.Actual
+26 Machine2.ExitZoneTemperature.C.Actual
+27 Machine3.RawMaterial.Property1
+28 Machine3.RawMaterial.Property2
+29 Machine3.RawMaterial.Property3
+30 Machine3.RawMaterial.Property4
+31 Machine3.RawMaterialFeederParameter.U.Actual
+32 Machine3.Zone1Temperature.C.Actual
+33 Machine3.Zone2Temperature.C.Actual
+34 Machine3.MotorAmperage.U.Actual
+35 Machine3.MotorRPM.C.Actual
+36 Machine3.MaterialPressure.U.Actual
+37 Machine3.MaterialTemperature.U.Actual
+38 Machine3.ExitZoneTemperature.C.Actual
+39 FirstStage.CombinerOperation.Temperature1.U.Actual
+40 FirstStage.CombinerOperation.Temperature2.U.Actual
+41 FirstStage.CombinerOperation.Temperature3.C.Actual
+42 Stage1.Output.Measurement0.U.Actual
+43 Stage1.Output.Measurement0.U.Setpoint
+44 Stage1.Output.Measurement1.U.Actual
+45 Stage1.Output.Measurement1.U.Setpoint
+46 Stage1.Output.Measurement2.U.Actual
+47 Stage1.Output.Measurement2.U.Setpoint
+48 Stage1.Output.Measurement3.U.Actual
+49 Stage1.Output.Measurement3.U.Setpoint
+50 Stage1.Output.Measurement4.U.Actual
+51 Stage1.Output.Measurement4.U.Setpoint
+52 Stage1.Output.Measurement5.U.Actual
+53 Stage1.Output.Measurement5.U.Setpoint
+54 Stage1.Output.Measurement6.U.Actual
+55 Stage1.Output.Measurement6.U.Setpoint
+56 Stage1.Output.Measurement7.U.Actual
+57 Stage1.Output.Measurement7.U.Setpoint
+58 Stage1.Output.Measurement8.U.Actual
+59 Stage1.Output.Measurement8.U.Setpoint
+60 Stage1.Output.Measurement9.U.Actual
+61 Stage1.Output.Measurement9.U.Setpoint
+62 Stage1.Output.Measurement10.U.Actual
+63 Stage1.Output.Measurement10.U.Setpoint
+64 Stage1.Output.Measurement11.U.Actual
+65 Stage1.Output.Measurement11.U.Setpoint
+66 Stage1.Output.Measurement12.U.Actual
+67 Stage1.Output.Measurement12.U.Setpoint
+68 Stage1.Output.Measurement13.U.Actual
+69 Stage1.Output.Measurement13.U.Setpoint
+70 Stage1.Output.Measurement14.U.Actual
+71 Stage1.Output.Measurement14.U.Setpoint
+72 Machine4.Temperature1.C.Actual
+73 Machine4.Temperature2.C.Actual
+74 Machine4.Pressure.C.Actual
+75 Machine4.Temperature3.C.Actual
+76 Machine4.Temperature4.C.Actual
+77 Machine4.Temperature5.C.Actual
+78 Machine4.ExitTemperature.U.Actual
+79 Machine5.Temperature1.C.Actual
+80 Machine5.Temperature2.C.Actual
+81 Machine5.Temperature3.C.Actual
+82 Machine5.Temperature4.C.Actual
+83 Machine5.Temperature5.C.Actual
+84 Machine5.Temperature6.C.Actual
+85 Machine5.ExitTemperature.U.Actual
+86 Stage2.Output.Measurement0.U.Actual
+87 Stage2.Output.Measurement0.U.Setpoint
+88 Stage2.Output.Measurement1.U.Actual
+89 Stage2.Output.Measurement1.U.Setpoint
+90 Stage2.Output.Measurement2.U.Actual
+91 Stage2.Output.Measurement2.U.Setpoint
+92 Stage2.Output.Measurement3.U.Actual
+93 Stage2.Output.Measurement3.U.Setpoint
+94 Stage2.Output.Measurement4.U.Actual
+95 Stage2.Output.Measurement4.U.Setpoint
+96 Stage2.Output.Measurement5.U.Actual
+97 Stage2.Output.Measurement5.U.Setpoint
+98 Stage2.Output.Measurement6.U.Actual
+99 Stage2.Output.Measurement6.U.Setpoint
+100 Stage2.Output.Measurement7.U.Actual
+101 Stage2.Output.Measurement7.U.Setpoint
+102 Stage2.Output.Measurement8.U.Actual
+103 Stage2.Output.Measurement8.U.Setpoint
+104 Stage2.Output.Measurement9.U.Actual
+105 Stage2.Output.Measurement9.U.Setpoint
+106 Stage2.Output.Measurement10.U.Actual
+107 Stage2.Output.Measurement10.U.Setpoint
+108 Stage2.Output.Measurement11.U.Actual
+109 Stage2.Output.Measurement11.U.Setpoint
+110 Stage2.Output.Measurement12.U.Actual
+111 Stage2.Output.Measurement12.U.Setpoint
+112 Stage2.Output.Measurement13.U.Actual
+113 Stage2.Output.Measurement13.U.Setpoint
+114 Stage2.Output.Measurement14.U.Actual
+115 Stage2.Output.Measurement14.U.Setpoint
+
+=== 3. COLONNES À 3 VALEURS DISTINCTES OU MOINS ===
+Stage2.Output.Measurement14.U.Setpoint    1
+Stage2.Output.Measurement6.U.Setpoint     1
+Stage2.Output.Measurement5.U.Setpoint     1
+Stage2.Output.Measurement7.U.Setpoint     1
+Stage2.Output.Measurement11.U.Setpoint    1
+Stage2.Output.Measurement12.U.Setpoint    1
+Stage2.Output.Measurement10.U.Setpoint    1
+Stage2.Output.Measurement9.U.Setpoint     1
+Stage2.Output.Measurement3.U.Setpoint     1
+Stage2.Output.Measurement13.U.Setpoint    1
+Stage2.Output.Measurement8.U.Setpoint     1
+Stage2.Output.Measurement0.U.Setpoint     1
+Stage2.Output.Measurement2.U.Setpoint     1
+Stage2.Output.Measurement4.U.Setpoint     1
+Stage2.Output.Measurement1.U.Setpoint     1
+Machine2.RawMaterial.Property2            2
+Stage1.Output.Measurement11.U.Setpoint    2
+Machine2.RawMaterial.Property1            2
+Machine2.RawMaterial.Property4            2
+Machine2.RawMaterial.Property3            2
+Stage1.Output.Measurement9.U.Setpoint     2
+Stage1.Output.Measurement10.U.Setpoint    2
+Stage1.Output.Measurement8.U.Setpoint     2
+Stage1.Output.Measurement7.U.Setpoint     2
+Stage1.Output.Measurement3.U.Setpoint     2
+Stage1.Output.Measurement4.U.Setpoint     2
+Stage1.Output.Measurement6.U.Setpoint     2
+Stage1.Output.Measurement5.U.Setpoint     2
+Stage1.Output.Measurement2.U.Setpoint     2
+Stage1.Output.Measurement0.U.Setpoint     2
+Stage1.Output.Measurement1.U.Setpoint     2
+Stage1.Output.Measurement13.U.Setpoint    2
+Stage1.Output.Measurement12.U.Setpoint    2
+Stage1.Output.Measurement14.U.Setpoint    2
+Machine3.RawMaterial.Property4            3
+Machine3.RawMaterial.Property2            3
+Machine3.RawMaterial.Property3            3
+Machine3.RawMaterial.Property1            3
+dtype: int64
+
+=== 4. SORTIES DES ÉTAPES 1 ET 2 (Actual vs Setpoint) ===
+                             colonne  moyenne  ecart_type   min   max  pct_zeros  1ere_ligne_non_nulle  setpoint_nunique  ecart_abs_moyen
+ Stage1.Output.Measurement0.U.Actual    12.90        0.93  0.00 20.88       0.50                     0                 2             0.81
+ Stage1.Output.Measurement1.U.Actual     8.05        6.90 -3.13 19.14      41.88                    14                 2            14.60
+ Stage1.Output.Measurement2.U.Actual    11.36        1.05 -4.93 23.53       0.60                     0                 2             1.67
+ Stage1.Output.Measurement3.U.Actual    21.33        2.11  0.00 26.24       0.96                     0                 2             0.47
+ Stage1.Output.Measurement4.U.Actual    32.88        3.87 -7.69 34.76       1.24                     4                 2             1.43
+ Stage1.Output.Measurement5.U.Actual     0.12        0.57 -0.58  4.96      95.12                    20                 2             2.61
+ Stage1.Output.Measurement6.U.Actual     1.34        1.14 -0.75  7.03      33.38                     0                 2             2.92
+ Stage1.Output.Measurement7.U.Actual     1.10        1.41 -0.76  5.19      62.19                     0                 2             1.86
+ Stage1.Output.Measurement8.U.Actual    19.75        4.79 -0.00 22.46       5.52                     0                 2             1.46
+ Stage1.Output.Measurement9.U.Actual    17.97        4.20 -0.00 20.45       5.12                     0                 2             1.48
+Stage1.Output.Measurement10.U.Actual     7.68        1.09 -0.00 13.07       1.90                     0                 2             0.94
+Stage1.Output.Measurement11.U.Actual     1.49        2.54 -0.00  7.47      74.26                     0                 2             4.64
+Stage1.Output.Measurement12.U.Actual     1.20        0.66 -0.00  3.95      22.63                     0                 2             0.81
+Stage1.Output.Measurement13.U.Actual     2.88        0.94 -1.23  6.91       2.42                     0                 2             0.45
+Stage1.Output.Measurement14.U.Actual     9.94        7.42 -6.55 22.30      35.53                     0                 2             7.71
+ Stage2.Output.Measurement0.U.Actual    11.70        3.62 -0.00 19.06       8.69                    20                 1             1.76
+ Stage2.Output.Measurement1.U.Actual     6.26        1.61 -0.00 12.86       4.80                    20                 1             5.45
+ Stage2.Output.Measurement2.U.Actual    10.25        2.31 -0.00 16.54       4.29                    20                 1             0.80
+ Stage2.Output.Measurement3.U.Actual    19.30        4.69 -0.00 25.22       5.48                    20                 1             1.52
+ Stage2.Output.Measurement4.U.Actual     2.93        9.17 -0.00 34.29      90.53                    20                 1            28.56
+ Stage2.Output.Measurement5.U.Actual     2.74        0.39 -0.00  8.11       1.34                    20                 1             0.18
+ Stage2.Output.Measurement6.U.Actual     0.53        0.20 -0.00  3.31       1.33                    20                 1             0.52
+ Stage2.Output.Measurement7.U.Actual     2.91        0.52 -0.00  7.45       2.46                    20                 1             0.32
+ Stage2.Output.Measurement8.U.Actual    18.35        5.02 -0.00 24.76       6.91                    20                 1             1.73
+ Stage2.Output.Measurement9.U.Actual    11.65        7.61 -0.00 18.36      29.80                    20                 1             5.05
+Stage2.Output.Measurement10.U.Actual     7.54        1.65 -0.00  8.59       4.51                    20                 1             0.43
+Stage2.Output.Measurement11.U.Actual     5.42        1.18 -0.00  6.32       4.46                    20                 1             0.37
+Stage2.Output.Measurement12.U.Actual     1.97        0.41 -0.00  5.20       1.82                    20                 1             0.28
+Stage2.Output.Measurement13.U.Actual     3.54        0.48 -0.00  8.00       1.37                    20                 1             0.73
+Stage2.Output.Measurement14.U.Actual     7.52        2.08 -3.44 14.26       6.47                    20                 1             4.20

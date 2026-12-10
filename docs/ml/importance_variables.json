@@ -1,0 +1,42 @@
+[
+  {
+    "variable": "Machine3_MaterialTemperature_U_Actual",
+    "importance": 0.2518
+  },
+  {
+    "variable": "Machine2_RawMaterial_Property2",
+    "importance": 0.0938
+  },
+  {
+    "variable": "Machine2_RawMaterial_Property4",
+    "importance": 0.0813
+  },
+  {
+    "variable": "Machine2_RawMaterial_Property3",
+    "importance": 0.0721
+  },
+  {
+    "variable": "FirstStage_CombinerOperation_Temperature2_U_Actual",
+    "importance": 0.0605
+  },
+  {
+    "variable": "Machine2_RawMaterial_Property1",
+    "importance": 0.0577
+  },
+  {
+    "variable": "AmbientConditions_AmbientHumidity_U_Actual",
+    "importance": 0.057
+  },
+  {
+    "variable": "AmbientConditions_AmbientTemperature_U_Actual",
+    "importance": 0.0455
+  },
+  {
+    "variable": "Machine1_MotorRPM_C_Actual",
+    "importance": 0.0438
+  },
+  {
+    "variable": "FirstStage_CombinerOperation_Temperature1_U_Actual",
+    "importance": 0.0396
+  }
+]

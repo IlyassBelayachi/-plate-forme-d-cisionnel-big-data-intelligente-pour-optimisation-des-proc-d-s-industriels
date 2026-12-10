@@ -1,0 +1,130 @@
+=== 1. TIMESTAMPS DUPLIQUÉS : position et voisins ===
+20 ['2019-03-06 10:52:51', '2019-03-06 10:52:52', '2019-03-06 10:52:52', '2019-03-06 10:52:53', '2019-03-06 10:52:54']
+35 ['2019-03-06 10:53:05', '2019-03-06 10:53:06', '2019-03-06 10:53:06', '2019-03-06 10:53:06', '2019-03-06 10:53:07']
+36 ['2019-03-06 10:53:06', '2019-03-06 10:53:06', '2019-03-06 10:53:06', '2019-03-06 10:53:07', '2019-03-06 10:53:08']
+1679 ['2019-03-06 11:20:28', '2019-03-06 11:20:29', '2019-03-06 11:20:29', '2019-03-06 11:20:30', '2019-03-06 11:20:31']
+3067 ['2019-03-06 11:43:36', '2019-03-06 11:43:37', '2019-03-06 11:43:37', '2019-03-06 11:43:38', '2019-03-06 11:43:39']
+3810 ['2019-03-06 11:55:58', '2019-03-06 11:55:59', '2019-03-06 11:55:59', '2019-03-06 11:56:00', '2019-03-06 11:56:01']
+5521 ['2019-03-06 12:24:28', '2019-03-06 12:24:29', '2019-03-06 12:24:29', '2019-03-06 12:24:30', '2019-03-06 12:24:31']
+6671 ['2019-03-06 12:43:40', '2019-03-06 12:43:41', '2019-03-06 12:43:41', '2019-03-06 12:43:42', '2019-03-06 12:43:43']
+8719 ['2019-03-06 13:17:48', '2019-03-06 13:17:49', '2019-03-06 13:17:49', '2019-03-06 13:17:50', '2019-03-06 13:17:51']
+8812 ['2019-03-06 13:19:20', '2019-03-06 13:19:21', '2019-03-06 13:19:21', '2019-03-06 13:19:22', '2019-03-06 13:19:23']
+9669 ['2019-03-06 13:33:38', '2019-03-06 13:33:39', '2019-03-06 13:33:39', '2019-03-06 13:33:40', '2019-03-06 13:33:41']
+10290 ['2019-03-06 13:43:59', '2019-03-06 13:44:00', '2019-03-06 13:44:00', '2019-03-06 13:44:01', '2019-03-06 13:44:02']
+11830 ['2019-03-06 14:09:42', '2019-03-06 14:09:43', '2019-03-06 14:09:43', '2019-03-06 14:09:44', '2019-03-06 14:09:45']
+13162 ['2019-03-06 14:31:54', '2019-03-06 14:31:55', '2019-03-06 14:31:55', '2019-03-06 14:31:56', '2019-03-06 14:31:57']
+
+=== 2. CONSIGNES DE L'ÉTAPE 1 : valeurs et 1er changement ===
+Stage1.Output.Measurement0.U.Setpoint | valeurs : [0.0, 13.75] | changement : ligne 3717 (2019-03-06 11:54:27)
+Stage1.Output.Measurement1.U.Setpoint | valeurs : [0.0, 22.74] | changement : ligne 3717 (2019-03-06 11:54:27)
+Stage1.Output.Measurement2.U.Setpoint | valeurs : [0.0, 13.02] | changement : ligne 3717 (2019-03-06 11:54:27)
+Stage1.Output.Measurement3.U.Setpoint | valeurs : [0.0, 21.88] | changement : ligne 3717 (2019-03-06 11:54:27)
+Stage1.Output.Measurement4.U.Setpoint | valeurs : [0.0, 32.55] | changement : ligne 3717 (2019-03-06 11:54:27)
+Stage1.Output.Measurement5.U.Setpoint | valeurs : [0.0, 2.74] | changement : ligne 3717 (2019-03-06 11:54:27)
+Stage1.Output.Measurement6.U.Setpoint | valeurs : [0.0, 4.25] | changement : ligne 3717 (2019-03-06 11:54:27)
+Stage1.Output.Measurement7.U.Setpoint | valeurs : [0.0, 2.97] | changement : ligne 3717 (2019-03-06 11:54:27)
+Stage1.Output.Measurement8.U.Setpoint | valeurs : [0.0, 21.3] | changement : ligne 3717 (2019-03-06 11:54:27)
+Stage1.Output.Measurement9.U.Setpoint | valeurs : [0.0, 19.52] | changement : ligne 3717 (2019-03-06 11:54:27)
+Stage1.Output.Measurement10.U.Setpoint | valeurs : [0.0, 8.65] | changement : ligne 3717 (2019-03-06 11:54:27)
+Stage1.Output.Measurement11.U.Setpoint | valeurs : [0.0, 6.16] | changement : ligne 3717 (2019-03-06 11:54:27)
+Stage1.Output.Measurement12.U.Setpoint | valeurs : [0.0, 2.02] | changement : ligne 3717 (2019-03-06 11:54:27)
+Stage1.Output.Measurement13.U.Setpoint | valeurs : [0.0, 3.16] | changement : ligne 3717 (2019-03-06 11:54:27)
+Stage1.Output.Measurement14.U.Setpoint | valeurs : [0.0, 17.72] | changement : ligne 3717 (2019-03-06 11:54:27)
+
+=== 3. CIBLES CANDIDATES (zéro = |valeur| < 0,01) ===
+ mesure  pct_zeros  nb_sequences_zero  plus_longue_sequence  zeros_20_premieres_lignes  moyenne_hors_zero  std_hors_zero  consigne_min  consigne_max
+      0       0.50                  5                    36                          0             12.961          0.206           0.0         13.75
+      2       0.60                 10                    36                         11             11.426          0.572           0.0         13.02
+      3       0.96                 11                    44                          6             21.532          0.232           0.0         21.88
+      4       1.24                 51                    36                          8             33.288          1.215           0.0         32.55
+      8       5.54                 20                   318                         12             20.912          0.201           0.0         21.30
+      9       5.15                 17                   318                          2             18.942          0.288           0.0         19.52
+     10       1.91                 53                    53                          4              7.831          0.173           0.0          8.65
+     13       2.43                 45                    90                          0              2.953          0.834           0.0          3.16
+
+=== 4. VARIABLES LES PLUS CORRÉLÉES AUX CIBLES ===
+(machines 1 à 3 + combineur ; hors zéros et hors 20 premières lignes)
+
+Stage1.Output.Measurement0.U.Actual
+Machine3.MaterialTemperature.U.Actual    0.34
+Machine2.RawMaterial.Property4          -0.30
+Machine2.RawMaterial.Property3          -0.30
+Machine2.RawMaterial.Property1           0.30
+Machine2.RawMaterial.Property2           0.30
+
+Stage1.Output.Measurement2.U.Actual
+Machine2.RawMaterial.Property3           0.4
+Machine2.RawMaterial.Property2          -0.4
+Machine2.RawMaterial.Property4           0.4
+Machine2.RawMaterial.Property1          -0.4
+Machine3.MaterialTemperature.U.Actual   -0.3
+
+Stage1.Output.Measurement3.U.Actual
+Machine2.MaterialTemperature.U.Actual   -0.22
+Machine3.MaterialTemperature.U.Actual   -0.20
+Machine3.Zone1Temperature.C.Actual       0.18
+Machine2.MaterialPressure.U.Actual       0.14
+Machine2.MotorAmperage.U.Actual         -0.14
+
+Stage1.Output.Measurement4.U.Actual
+AmbientConditions.AmbientHumidity.U.Actual   -0.65
+Machine3.RawMaterial.Property4                0.64
+Machine1.MotorRPM.C.Actual                    0.61
+Machine2.RawMaterial.Property2                0.61
+Machine2.RawMaterial.Property3               -0.61
+
+Stage1.Output.Measurement8.U.Actual
+Machine1.MotorAmperage.U.Actual       0.14
+Machine1.RawMaterial.Property3       -0.12
+Machine3.MaterialPressure.U.Actual   -0.12
+Machine2.RawMaterial.Property4        0.10
+Machine2.RawMaterial.Property1       -0.10
+
+Stage1.Output.Measurement9.U.Actual
+Machine2.MaterialTemperature.U.Actual    0.65
+Machine1.MotorAmperage.U.Actual          0.52
+Machine3.MaterialTemperature.U.Actual    0.39
+Machine1.MaterialTemperature.U.Actual    0.36
+Machine2.MaterialPressure.U.Actual      -0.35
+
+Stage1.Output.Measurement10.U.Actual
+Machine3.MotorRPM.C.Actual                    0.54
+Machine1.MotorRPM.C.Actual                   -0.50
+Machine1.MaterialTemperature.U.Actual        -0.48
+Machine1.ExitZoneTemperature.C.Actual        -0.46
+AmbientConditions.AmbientHumidity.U.Actual    0.46
+
+Stage1.Output.Measurement13.U.Actual
+AmbientConditions.AmbientHumidity.U.Actual           -0.40
+FirstStage.CombinerOperation.Temperature1.U.Actual    0.37
+Machine1.MotorRPM.C.Actual                            0.37
+Machine3.MotorRPM.C.Actual                           -0.37
+Machine3.RawMaterial.Property3                        0.36
+
+=== 5. VARIABLES '.C.' : VARIATION OBSERVÉE ===
+                                                    nunique   std     min     max
+Machine1.Zone1Temperature.C.Actual                     12.0  0.06   71.90   72.50
+Machine1.Zone2Temperature.C.Actual                     60.0  0.41   71.30   72.70
+Machine1.MotorRPM.C.Actual                            111.0  0.64   10.39   12.24
+Machine1.ExitZoneTemperature.C.Actual                 130.0  2.06   69.70   80.00
+Machine2.Zone1Temperature.C.Actual                    108.0  0.06   68.67   69.66
+Machine2.Zone2Temperature.C.Actual                    174.0  0.11   67.78   69.94
+Machine2.MotorRPM.C.Actual                             65.0  0.03   13.82   13.97
+Machine2.ExitZoneTemperature.C.Actual                  52.0  0.16   59.60   60.50
+Machine3.Zone1Temperature.C.Actual                     20.0  0.08   77.28   78.70
+Machine3.Zone2Temperature.C.Actual                     58.0  0.11   77.70   78.60
+Machine3.MotorRPM.C.Actual                            248.0  0.43   11.96   14.00
+Machine3.ExitZoneTemperature.C.Actual                  19.0  0.06   64.80   65.20
+FirstStage.CombinerOperation.Temperature3.C.Actual     38.0  0.12   79.60   80.32
+Machine4.Temperature1.C.Actual                         81.0  2.29  298.00  393.00
+Machine4.Temperature2.C.Actual                         84.0  2.96  284.00  396.00
+Machine4.Pressure.C.Actual                             56.0  0.94   14.00   25.00
+Machine4.Temperature3.C.Actual                         70.0  3.71  268.00  327.00
+Machine4.Temperature4.C.Actual                         56.0  0.94   14.00   25.00
+Machine4.Temperature5.C.Actual                         69.0  2.86  260.00  326.00
+Machine5.Temperature1.C.Actual                         21.0  0.04  309.40  310.30
+Machine5.Temperature2.C.Actual                         27.0  0.05  289.70  290.30
+Machine5.Temperature3.C.Actual                         69.0  1.03  263.80  270.00
+Machine5.Temperature4.C.Actual                         85.0  1.59  237.60  245.00
+Machine5.Temperature5.C.Actual                         35.0  0.11  242.90  245.70
+Machine5.Temperature6.C.Actual                         49.0  0.40   62.80   66.10

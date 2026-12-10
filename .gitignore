@@ -1,0 +1,7 @@
+data/raw/
+lakehouse/
+mlflow/
+.env
+__pycache__/
+*.pyc
+.venv/

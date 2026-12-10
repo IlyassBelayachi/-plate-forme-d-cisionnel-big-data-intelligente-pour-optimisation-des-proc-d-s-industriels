@@ -1,0 +1,662 @@
+{
+  "succes_global": true,
+  "resume": [
+    {
+      "regle": "expect_table_row_count_to_be_between",
+      "colonne": "(table)",
+      "reussie": true,
+      "pct_hors_regle": null
+    },
+    {
+      "regle": "expect_column_values_to_not_be_null",
+      "colonne": "event_seq",
+      "reussie": true,
+      "pct_hors_regle": 0.0
+    },
+    {
+      "regle": "expect_column_values_to_be_unique",
+      "colonne": "event_seq",
+      "reussie": true,
+      "pct_hors_regle": 0.0
+    },
+    {
+      "regle": "expect_column_values_to_be_of_type",
+      "colonne": "event_seq",
+      "reussie": true,
+      "pct_hors_regle": null
+    },
+    {
+      "regle": "expect_column_values_to_not_be_null",
+      "colonne": "event_time",
+      "reussie": true,
+      "pct_hors_regle": 0.0
+    },
+    {
+      "regle": "expect_column_values_to_be_unique",
+      "colonne": "event_time",
+      "reussie": true,
+      "pct_hors_regle": 0.20052310374891022
+    },
+    {
+      "regle": "expect_column_values_to_be_between",
+      "colonne": "AmbientConditions_AmbientHumidity_U_Actual",
+      "reussie": true,
+      "pct_hors_regle": 0.0
+    },
+    {
+      "regle": "expect_column_values_to_be_between",
+      "colonne": "AmbientConditions_AmbientTemperature_U_Actual",
+      "reussie": true,
+      "pct_hors_regle": 0.0
+    },
+    {
+      "regle": "expect_column_values_to_be_between",
+      "colonne": "Machine1_MotorRPM_C_Actual",
+      "reussie": true,
+      "pct_hors_regle": 0.0
+    },
+    {
+      "regle": "expect_column_values_to_be_between",
+      "colonne": "Machine2_MotorRPM_C_Actual",
+      "reussie": true,
+      "pct_hors_regle": 0.0
+    },
+    {
+      "regle": "expect_column_values_to_be_between",
+      "colonne": "Machine3_MotorRPM_C_Actual",
+      "reussie": true,
+      "pct_hors_regle": 0.0
+    },
+    {
+      "regle": "expect_column_values_to_be_between",
+      "colonne": "Machine4_Pressure_C_Actual",
+      "reussie": true,
+      "pct_hors_regle": 0.0
+    },
+    {
+      "regle": "expect_column_values_to_not_be_in_set",
+      "colonne": "Stage1_Output_Measurement0_U_Actual",
+      "reussie": true,
+      "pct_hors_regle": 0.6102877070619006
+    },
+    {
+      "regle": "expect_column_values_to_not_be_in_set",
+      "colonne": "Stage1_Output_Measurement4_U_Actual",
+      "reussie": true,
+      "pct_hors_regle": 1.072362685265911
+    }
+  ],
+  "detail": {
+    "success": true,
+    "results": [
+      {
+        "success": true,
+        "expectation_config": {
+          "type": "expect_table_row_count_to_be_between",
+          "kwargs": {
+            "batch_id": "spark-silver_process_events",
+            "min_value": 1
+          },
+          "meta": {},
+          "id": "9735ff29-e58c-4e26-895e-e845d0ee2c5f",
+          "severity": "critical"
+        },
+        "result": {
+          "observed_value": 11470
+        },
+        "meta": {},
+        "exception_info": {
+          "raised_exception": false,
+          "exception_traceback": null,
+          "exception_message": null
+        }
+      },
+      {
+        "success": true,
+        "expectation_config": {
+          "type": "expect_column_values_to_not_be_null",
+          "kwargs": {
+            "batch_id": "spark-silver_process_events",
+            "column": "event_seq"
+          },
+          "meta": {},
+          "id": "0cfff1c9-ac13-4858-a701-be766a52115a",
+          "severity": "critical"
+        },
+        "result": {
+          "element_count": 11470,
+          "unexpected_count": 0,
+          "unexpected_percent": 0.0,
+          "partial_unexpected_list": [],
+          "partial_unexpected_counts": []
+        },
+        "meta": {},
+        "exception_info": {
+          "raised_exception": false,
+          "exception_traceback": null,
+          "exception_message": null
+        }
+      },
+      {
+        "success": true,
+        "expectation_config": {
+          "type": "expect_column_values_to_be_unique",
+          "kwargs": {
+            "batch_id": "spark-silver_process_events",
+            "column": "event_seq"
+          },
+          "meta": {},
+          "id": "cff16957-e8c8-4489-8285-835b570144c4",
+          "severity": "critical"
+        },
+        "result": {
+          "element_count": 11470,
+          "unexpected_count": 0,
+          "unexpected_percent": 0.0,
+          "partial_unexpected_list": [],
+          "missing_count": 0,
+          "missing_percent": 0.0,
+          "unexpected_percent_total": 0.0,
+          "unexpected_percent_nonmissing": 0.0,
+          "partial_unexpected_counts": []
+        },
+        "meta": {},
+        "exception_info": {
+          "raised_exception": false,
+          "exception_traceback": null,
+          "exception_message": null
+        }
+      },
+      {
+        "success": true,
+        "expectation_config": {
+          "type": "expect_column_values_to_be_of_type",
+          "kwargs": {
+            "batch_id": "spark-silver_process_events",
+            "column": "event_seq",
+            "type_": "LongType"
+          },
+          "meta": {},
+          "id": "e5c9b1b9-e9ab-44a7-8761-d229f900e808",
+          "severity": "critical"
+        },
+        "result": {
+          "observed_value": "LongType"
+        },
+        "meta": {},
+        "exception_info": {
+          "raised_exception": false,
+          "exception_traceback": null,
+          "exception_message": null
+        }
+      },
+      {
+        "success": true,
+        "expectation_config": {
+          "type": "expect_column_values_to_not_be_null",
+          "kwargs": {
+            "batch_id": "spark-silver_process_events",
+            "column": "event_time"
+          },
+          "meta": {},
+          "id": "461525b5-5684-49f3-bfcc-d875a6d48e05",
+          "severity": "critical"
+        },
+        "result": {
+          "element_count": 11470,
+          "unexpected_count": 0,
+          "unexpected_percent": 0.0,
+          "partial_unexpected_list": [],
+          "partial_unexpected_counts": []
+        },
+        "meta": {},
+        "exception_info": {
+          "raised_exception": false,
+          "exception_traceback": null,
+          "exception_message": null
+        }
+      },
+      {
+        "success": true,
+        "expectation_config": {
+          "type": "expect_column_values_to_be_unique",
+          "kwargs": {
+            "batch_id": "spark-silver_process_events",
+            "column": "event_time",
+            "mostly": 0.99
+          },
+          "meta": {},
+          "id": "f72e08f6-1bcf-4cca-ba10-07771b9335ca",
+          "severity": "critical"
+        },
+        "result": {
+          "element_count": 11470,
+          "unexpected_count": 23,
+          "unexpected_percent": 0.20052310374891022,
+          "partial_unexpected_list": [
+            "2019-03-06T10:52:52",
+            "2019-03-06T10:52:52",
+            "2019-03-06T10:53:06",
+            "2019-03-06T10:53:06",
+            "2019-03-06T10:53:06",
+            "2019-03-06T11:20:29",
+            "2019-03-06T11:20:29",
+            "2019-03-06T11:43:37",
+            "2019-03-06T11:43:37",
+            "2019-03-06T11:55:59",
+            "2019-03-06T11:55:59",
+            "2019-03-06T12:24:29",
+            "2019-03-06T12:24:29",
+            "2019-03-06T12:43:41",
+            "2019-03-06T12:43:41",
+            "2019-03-06T13:17:49",
+            "2019-03-06T13:17:49",
+            "2019-03-06T13:19:21",
+            "2019-03-06T13:19:21",
+            "2019-03-06T13:33:39"
+          ],
+          "missing_count": 0,
+          "missing_percent": 0.0,
+          "unexpected_percent_total": 0.20052310374891022,
+          "unexpected_percent_nonmissing": 0.20052310374891022,
+          "partial_unexpected_counts": [
+            {
+              "value": "2019-03-06T10:53:06",
+              "count": 3
+            },
+            {
+              "value": "2019-03-06T10:52:52",
+              "count": 2
+            },
+            {
+              "value": "2019-03-06T11:20:29",
+              "count": 2
+            },
+            {
+              "value": "2019-03-06T11:43:37",
+              "count": 2
+            },
+            {
+              "value": "2019-03-06T11:55:59",
+              "count": 2
+            },
+            {
+              "value": "2019-03-06T12:24:29",
+              "count": 2
+            },
+            {
+              "value": "2019-03-06T12:43:41",
+              "count": 2
+            },
+            {
+              "value": "2019-03-06T13:17:49",
+              "count": 2
+            },
+            {
+              "value": "2019-03-06T13:19:21",
+              "count": 2
+            },
+            {
+              "value": "2019-03-06T13:33:39",
+              "count": 1
+            }
+          ]
+        },
+        "meta": {},
+        "exception_info": {
+          "raised_exception": false,
+          "exception_traceback": null,
+          "exception_message": null
+        }
+      },
+      {
+        "success": true,
+        "expectation_config": {
+          "type": "expect_column_values_to_be_between",
+          "kwargs": {
+            "batch_id": "spark-silver_process_events",
+            "column": "AmbientConditions_AmbientHumidity_U_Actual",
+            "min_value": 0.0,
+            "max_value": 100.0
+          },
+          "meta": {},
+          "id": "3589a9d2-3927-458b-bddf-43c83222addb",
+          "severity": "critical"
+        },
+        "result": {
+          "element_count": 11470,
+          "unexpected_count": 0,
+          "unexpected_percent": 0.0,
+          "partial_unexpected_list": [],
+          "missing_count": 0,
+          "missing_percent": 0.0,
+          "unexpected_percent_total": 0.0,
+          "unexpected_percent_nonmissing": 0.0,
+          "partial_unexpected_counts": []
+        },
+        "meta": {},
+        "exception_info": {
+          "raised_exception": false,
+          "exception_traceback": null,
+          "exception_message": null
+        }
+      },
+      {
+        "success": true,
+        "expectation_config": {
+          "type": "expect_column_values_to_be_between",
+          "kwargs": {
+            "batch_id": "spark-silver_process_events",
+            "column": "AmbientConditions_AmbientTemperature_U_Actual",
+            "min_value": -20.0,
+            "max_value": 60.0
+          },
+          "meta": {},
+          "id": "63b334ae-07e0-42df-b558-44ffa1288d1f",
+          "severity": "critical"
+        },
+        "result": {
+          "element_count": 11470,
+          "unexpected_count": 0,
+          "unexpected_percent": 0.0,
+          "partial_unexpected_list": [],
+          "missing_count": 0,
+          "missing_percent": 0.0,
+          "unexpected_percent_total": 0.0,
+          "unexpected_percent_nonmissing": 0.0,
+          "partial_unexpected_counts": []
+        },
+        "meta": {},
+        "exception_info": {
+          "raised_exception": false,
+          "exception_traceback": null,
+          "exception_message": null
+        }
+      },
+      {
+        "success": true,
+        "expectation_config": {
+          "type": "expect_column_values_to_be_between",
+          "kwargs": {
+            "batch_id": "spark-silver_process_events",
+            "column": "Machine1_MotorRPM_C_Actual",
+            "min_value": 0.0,
+            "max_value": 100.0
+          },
+          "meta": {},
+          "id": "372aef09-c112-4601-8050-b9319d2259df",
+          "severity": "critical"
+        },
+        "result": {
+          "element_count": 11470,
+          "unexpected_count": 0,
+          "unexpected_percent": 0.0,
+          "partial_unexpected_list": [],
+          "missing_count": 0,
+          "missing_percent": 0.0,
+          "unexpected_percent_total": 0.0,
+          "unexpected_percent_nonmissing": 0.0,
+          "partial_unexpected_counts": []
+        },
+        "meta": {},
+        "exception_info": {
+          "raised_exception": false,
+          "exception_traceback": null,
+          "exception_message": null
+        }
+      },
+      {
+        "success": true,
+        "expectation_config": {
+          "type": "expect_column_values_to_be_between",
+          "kwargs": {
+            "batch_id": "spark-silver_process_events",
+            "column": "Machine2_MotorRPM_C_Actual",
+            "min_value": 0.0,
+            "max_value": 100.0
+          },
+          "meta": {},
+          "id": "fa27aa76-f252-455a-b2f4-80bac82d6ccb",
+          "severity": "critical"
+        },
+        "result": {
+          "element_count": 11470,
+          "unexpected_count": 0,
+          "unexpected_percent": 0.0,
+          "partial_unexpected_list": [],
+          "missing_count": 0,
+          "missing_percent": 0.0,
+          "unexpected_percent_total": 0.0,
+          "unexpected_percent_nonmissing": 0.0,
+          "partial_unexpected_counts": []
+        },
+        "meta": {},
+        "exception_info": {
+          "raised_exception": false,
+          "exception_traceback": null,
+          "exception_message": null
+        }
+      },
+      {
+        "success": true,
+        "expectation_config": {
+          "type": "expect_column_values_to_be_between",
+          "kwargs": {
+            "batch_id": "spark-silver_process_events",
+            "column": "Machine3_MotorRPM_C_Actual",
+            "min_value": 0.0,
+            "max_value": 100.0
+          },
+          "meta": {},
+          "id": "b7a5a626-b87b-4dec-83c5-cfd9ee17b3e3",
+          "severity": "critical"
+        },
+        "result": {
+          "element_count": 11470,
+          "unexpected_count": 0,
+          "unexpected_percent": 0.0,
+          "partial_unexpected_list": [],
+          "missing_count": 0,
+          "missing_percent": 0.0,
+          "unexpected_percent_total": 0.0,
+          "unexpected_percent_nonmissing": 0.0,
+          "partial_unexpected_counts": []
+        },
+        "meta": {},
+        "exception_info": {
+          "raised_exception": false,
+          "exception_traceback": null,
+          "exception_message": null
+        }
+      },
+      {
+        "success": true,
+        "expectation_config": {
+          "type": "expect_column_values_to_be_between",
+          "kwargs": {
+            "batch_id": "spark-silver_process_events",
+            "column": "Machine4_Pressure_C_Actual",
+            "min_value": 0.0,
+            "max_value": 100.0
+          },
+          "meta": {},
+          "id": "f4272978-fac4-4594-830b-e2163543e17d",
+          "severity": "critical"
+        },
+        "result": {
+          "element_count": 11470,
+          "unexpected_count": 0,
+          "unexpected_percent": 0.0,
+          "partial_unexpected_list": [],
+          "missing_count": 0,
+          "missing_percent": 0.0,
+          "unexpected_percent_total": 0.0,
+          "unexpected_percent_nonmissing": 0.0,
+          "partial_unexpected_counts": []
+        },
+        "meta": {},
+        "exception_info": {
+          "raised_exception": false,
+          "exception_traceback": null,
+          "exception_message": null
+        }
+      },
+      {
+        "success": true,
+        "expectation_config": {
+          "type": "expect_column_values_to_not_be_in_set",
+          "kwargs": {
+            "batch_id": "spark-silver_process_events",
+            "column": "Stage1_Output_Measurement0_U_Actual",
+            "mostly": 0.98,
+            "value_set": [
+              0.0
+            ]
+          },
+          "meta": {},
+          "id": "278fbd2d-7d59-4fd6-9952-e43d85feebc0",
+          "severity": "critical"
+        },
+        "result": {
+          "element_count": 11470,
+          "unexpected_count": 70,
+          "unexpected_percent": 0.6102877070619006,
+          "partial_unexpected_list": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing_count": 0,
+          "missing_percent": 0.0,
+          "unexpected_percent_total": 0.6102877070619006,
+          "unexpected_percent_nonmissing": 0.6102877070619006,
+          "partial_unexpected_counts": [
+            {
+              "value": 0.0,
+              "count": 20
+            }
+          ]
+        },
+        "meta": {},
+        "exception_info": {
+          "raised_exception": false,
+          "exception_traceback": null,
+          "exception_message": null
+        }
+      },
+      {
+        "success": true,
+        "expectation_config": {
+          "type": "expect_column_values_to_not_be_in_set",
+          "kwargs": {
+            "batch_id": "spark-silver_process_events",
+            "column": "Stage1_Output_Measurement4_U_Actual",
+            "mostly": 0.98,
+            "value_set": [
+              0.0
+            ]
+          },
+          "meta": {},
+          "id": "3a4644d4-2b77-48d6-b362-37e0f5fb617a",
+          "severity": "critical"
+        },
+        "result": {
+          "element_count": 11470,
+          "unexpected_count": 123,
+          "unexpected_percent": 1.072362685265911,
+          "partial_unexpected_list": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing_count": 0,
+          "missing_percent": 0.0,
+          "unexpected_percent_total": 1.072362685265911,
+          "unexpected_percent_nonmissing": 1.072362685265911,
+          "partial_unexpected_counts": [
+            {
+              "value": 0.0,
+              "count": 20
+            }
+          ]
+        },
+        "meta": {},
+        "exception_info": {
+          "raised_exception": false,
+          "exception_traceback": null,
+          "exception_message": null
+        }
+      }
+    ],
+    "suite_name": "silver_process_events",
+    "suite_parameters": {},
+    "statistics": {
+      "evaluated_expectations": 14,
+      "successful_expectations": 14,
+      "unsuccessful_expectations": 0,
+      "success_percent": 100.0
+    },
+    "meta": {
+      "great_expectations_version": "1.25.0",
+      "batch_spec": {
+        "batch_data": "SparkDataFrame"
+      },
+      "batch_markers": {
+        "ge_load_time": "20261206T142452.129014Z"
+      },
+      "active_batch_definition": {
+        "datasource_name": "spark",
+        "data_connector_name": "fluent",
+        "data_asset_name": "silver_process_events",
+        "batch_identifiers": {
+          "dataframe": "<DATAFRAME>"
+        }
+      },
+      "validation_id": "75b50fdc-2772-42e8-8984-04af386536ff",
+      "checkpoint_id": null,
+      "run_id": {
+        "run_name": null,
+        "run_time": "2026-12-06T14:24:54.666859+00:00"
+      },
+      "validation_time": "2026-12-06T14:24:54.666859+00:00",
+      "batch_parameters": {
+        "dataframe": "<DATAFRAME>"
+      }
+    },
+    "id": null
+  }
+}

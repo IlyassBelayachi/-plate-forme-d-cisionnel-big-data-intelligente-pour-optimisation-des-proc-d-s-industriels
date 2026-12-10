@@ -1,0 +1,60 @@
+=== 1. CHANGEMENTS DES PROPRIÉTÉS MATIÈRE (machines 2 et 3) ===
+Machine2.RawMaterial.Property1 | valeurs : [12.59, 12.85] | nb changements : 1 | premières lignes : [3067]
+Machine2.RawMaterial.Property2 | valeurs : [236, 241] | nb changements : 1 | premières lignes : [3067]
+Machine2.RawMaterial.Property3 | valeurs : [556.7, 601.11] | nb changements : 1 | premières lignes : [3067]
+Machine2.RawMaterial.Property4 | valeurs : [256, 257] | nb changements : 1 | premières lignes : [3067]
+Machine3.RawMaterial.Property1 | valeurs : [8.83, 9.02, 9.86] | nb changements : 2 | premières lignes : [3810, 6670]
+Machine3.RawMaterial.Property2 | valeurs : [186, 192, 221] | nb changements : 2 | premières lignes : [3810, 6670]
+Machine3.RawMaterial.Property3 | valeurs : [408.97, 421.16, 433.18] | nb changements : 2 | premières lignes : [3810, 6670]
+Machine3.RawMaterial.Property4 | valeurs : [200, 202, 205] | nb changements : 2 | premières lignes : [3810, 6670]
+
+=== 2. COLONNES IDENTIQUES ===
+['Machine4.Pressure.C.Actual', 'Machine4.Temperature4.C.Actual', 'Stage2.Output.Measurement1.U.Setpoint', 'Stage2.Output.Measurement14.U.Setpoint']
+Machine4 Pressure vs Temperature4 : identiques = True | corrélation = 1.0
+
+=== 3. VARIABILITÉ HORS ZÉROS DES 30 MESURES (hors 20 premières lignes) ===
+mesure  pct_zeros  moyenne   std  cv_pct
+ S1-M0       0.50   12.962 0.205     1.6
+ S1-M1      41.90   13.868 1.194     8.6
+ S1-M2       0.53   11.426 0.572     5.0
+ S1-M3       0.92   21.534 0.217     1.0
+ S1-M4       1.18   33.289 1.215     3.6
+ S1-M5      95.33    2.664 0.454    17.0
+ S1-M6      33.48    2.007 0.763    38.0
+ S1-M7      62.21    2.913 0.116     4.0
+ S1-M8       5.46   20.912 0.200     1.0
+ S1-M9       5.15   18.944 0.282     1.5
+S1-M10       1.88    7.831 0.173     2.2
+S1-M11      74.42    5.820 0.190     3.3
+S1-M12      22.69    1.556 0.143     9.2
+S1-M13       2.43    2.953 0.833    28.2
+S1-M14      35.54   15.429 0.836     5.4
+ S2-M0       8.58   12.811 0.252     2.0
+ S2-M1       4.69    6.579 0.790    12.0
+ S2-M2       4.18   10.713 0.793     7.4
+ S2-M3       5.37   20.429 0.539     2.6
+ S2-M4      90.70   31.542 1.618     5.1
+ S2-M5       1.22    2.781 0.223     8.0
+ S2-M6       1.22    0.540 0.196    36.4
+ S2-M7       2.34    2.987 0.232     7.8
+ S2-M8       6.80   19.722 0.388     2.0
+ S2-M9      29.79   16.611 0.297     1.8
+S2-M10       4.39    7.893 0.123     1.6
+S2-M11       4.34    5.670 0.152     2.7
+S2-M12       1.70    2.010 0.318    15.8
+S2-M13       1.25    3.585 0.227     6.3
+S2-M14       6.37    8.038 0.663     8.2
+
+=== 4. TEST MODÈLE (split temporel 80/20, étape 1) ===
+Entrées toutes : 41 | entrées .C. : 13 | coupe à la ligne 11270
+ cible  entrees  n_train  n_test  std_test  MAE_base  MAE_modele  RMSE_base  RMSE_modele  R2_modele
+ S1-M2   toutes    11176    2818     0.230     0.161       0.152      0.257        0.275     -0.427
+ S1-M2 C seules    11176    2818     0.230     0.161       0.202      0.257        0.282     -0.504
+ S1-M4   toutes    11135    2767     1.153     1.233       0.253      1.640        1.176     -0.040
+ S1-M4 C seules    11135    2767     1.153     1.233       0.236      1.640        1.172     -0.033
+ S1-M9   toutes    10526    2818     0.149     0.114       0.145      0.169        0.188     -0.582
+ S1-M9 C seules    10526    2818     0.149     0.114       0.159      0.169        0.198     -0.763
+S1-M10   toutes    10985    2818     0.079     0.205       0.134      0.220        0.161     -3.190
+S1-M10 C seules    10985    2818     0.079     0.205       0.106      0.220        0.137     -2.018
+S1-M13   toutes    10908    2818     0.074     0.507       0.172      0.512        0.198     -6.275
+S1-M13 C seules    10908    2818     0.074     0.507       0.065      0.512        0.091     -0.532
