@@ -68,7 +68,7 @@ def executer_outil(nom, arguments):
     lignes = [(instant, ecart) for instant, ecart in lire_gold() if debut <= instant <= fin]
     resultat = expliquer(lignes, minute, calibration, "gold_kpi_minute")
     resultat["action_operateur"] = resultat.pop("decision")
-    resultat["portee"] = "Observation de l’écart et comparaison pédagogique. Cause et effet réel inconnus."
+    resultat["portee"] = "L’écart observé provient des mesures historiques. Seuls les scénarios de réglage sont simulés."
     if nom == "consulter_etat":
         resultat.pop("simulation", None)
     return resultat
@@ -85,17 +85,64 @@ def appeler_llm(messages, url, modele, cle):
     return {cle: message[cle] for cle in ("role", "content", "tool_calls") if cle in message}
 
 
+def presenter_resultat(nom, resultat):
+    """Formate les faits avec leur provenance, indépendamment du texte du LLM."""
+    if "erreur" in resultat:
+        return f"Outil {nom} — {resultat['erreur']}"
+    if nom == "consulter_reevaluation":
+        reevaluation = resultat["reevaluation"]
+        if reevaluation is None:
+            return "### Réévaluation MLflow\nAucun verdict disponible."
+        raison = " ".join(reevaluation["raisons"])
+        return (
+            "### Réévaluation MLflow sur rejeu historique\n"
+            f"Verdict : **{reevaluation['decision']}**. Modèle retenu : "
+            f"`{reevaluation['modele_retenu']}`. {raison}\n"
+            f"Identifiant MLflow : `{reevaluation['mlflow_run_id']}`."
+        )
+
+    observation = resultat.get("observation")
+    historique = f"### Mesures historiques · {resultat['minute']}\nSource : `{resultat['source_observation']}`."
+    if observation is not None:
+        historique += (
+            f" Écart moyen observé : **{observation['ecart_consigne_moy']:+.4f}**. "
+            f"Seuil : {resultat['seuil']:.4f}. Statut : **{observation['statut']}**."
+        )
+    historique += f" {resultat['motif']}"
+    simulation = resultat.get("simulation")
+    if simulation is None:
+        return historique
+
+    choisi = simulation["scenario_retenu"]
+    lignes = [
+        "### Résultats simulés · simulateur pédagogique",
+        "Commande : consigne d’alimentation normalisée. La variation est exprimée en pas simulés.",
+        *[
+            f"- Variation {s['variation_consigne_alimentation']:+d} : écart simulé {s['ecart_simule']:+.4f}."
+            for s in simulation["scenarios"]
+        ],
+        f"Scénario retenu : **{choisi['variation_consigne_alimentation']:+d} pas simulés**. "
+        f"Réduction simulée de l’écart absolu : **{simulation['amelioration_simulee']:.4f}**.",
+    ]
+    return historique + "\n\n" + "\n".join(lignes)
+
+
 def traiter(question, historique, llm, executer=executer_outil):
     messages = [{"role": "system", "content": INSTRUCTIONS}, *historique]
     tour = [{"role": "user", "content": question}]
     appels_effectues = 0
+    faits = {}
     while appels_effectues <= MAX_APPELS:
         message = llm(messages + tour)
         tour.append(message)
         appels = message.get("tool_calls") or []
         if not appels:
-            if not message.get("content"):
-                raise RuntimeError("Le LLM a renvoyé une réponse vide.")
+            tour[-1] = {
+                "role": "assistant",
+                "content": "\n\n".join(faits.values()) or (
+                    "Précisez la minute historique à consulter, ou demandez la dernière réévaluation du modèle."
+                ),
+            }
             return tour
         if appels_effectues + len(appels) > MAX_APPELS:
             break
@@ -106,6 +153,7 @@ def traiter(question, historique, llm, executer=executer_outil):
                 resultat = executer(fonction["name"], json.loads(arguments))
             except (ValueError, TypeError) as erreur:
                 resultat = {"erreur": str(erreur)}
+            faits[(fonction["name"], arguments)] = presenter_resultat(fonction["name"], resultat)
             tour.append({
                 "role": "tool", "tool_call_id": appel["id"],
                 "content": json.dumps(resultat, ensure_ascii=False, allow_nan=False),

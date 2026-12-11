@@ -4,6 +4,8 @@ Dans Metabase, ajouter PostgreSQL avec l’hôte `postgres`, le port `5432`, la 
 
 ## Metabase
 
+Le script `docker/metabase/provisionner.py` recrée les six cartes et les réunit dans **Pilotage du procédé industriel**. Une fois le pipeline et Metabase lancés, renseigner dans l’environnement du terminal `METABASE_ADMIN_EMAIL`, `METABASE_ADMIN_PASSWORD` et `POSTGRES_PASSWORD`, puis lancer `python docker/metabase/provisionner.py`. Au premier lancement, le script peut initialiser un compte administratif local avec ces identifiants. Les lancements suivants réutilisent les cartes déjà associées à la source métier.
+
 Créer une carte par requête. Utiliser une série temporelle pour les trois premières, des barres par segment pour la quatrième, un tableau pour le modèle et un indicateur pour la qualité.
 
 ```sql

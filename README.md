@@ -55,6 +55,6 @@ docker compose exec spark python src/serving/agent_procede.py --session soutenan
 docker compose exec spark python src/serving/agent_procede.py --session soutenance --question "Compare les réglages pour cette minute et donne la dernière décision MLflow."
 ```
 
-Le LLM choisit parmi trois outils en lecture seule, reçoit leurs résultats, puis formule sa réponse. La mémoire SQLite réinjecte les six derniers échanges de la session. Une nouvelle valeur de `--session` ouvre une conversation distincte. Le simulateur compare une commande normalisée à cinq niveaux bornés. Ses coefficients servent à la démonstration et les scénarios restent simulés.
+Le LLM choisit parmi trois outils en lecture seule et reçoit leurs résultats. L’agent affiche ensuite les mesures historiques, les résultats simulés et le verdict MLflow directement à partir des sorties d’outils. La mémoire SQLite réinjecte les six derniers échanges de la session. Une nouvelle valeur de `--session` ouvre une conversation distincte. Le simulateur compare une commande normalisée à cinq niveaux bornés. Ses coefficients servent à la démonstration.
 
-[Conversation réelle de validation et appels d’outils](docs/ml/validation_agent_llm.json).
+[Trace initiale de validation des appels d’outils, avant le formatage contrôlé des réponses](docs/ml/validation_agent_llm.json).

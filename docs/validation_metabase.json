@@ -1,0 +1,35 @@
+{
+  "tableau": "http://localhost:3000/dashboard/2",
+  "cartes": [
+    {
+      "id": 40,
+      "nom": "Mesure S1-M4 par minute",
+      "lignes": 236
+    },
+    {
+      "id": 41,
+      "nom": "Écart à la consigne par minute",
+      "lignes": 236
+    },
+    {
+      "id": 42,
+      "nom": "Mesures nulles en étape 1",
+      "lignes": 236
+    },
+    {
+      "id": 43,
+      "nom": "Mesure S1-M4 par segment matière",
+      "lignes": 4
+    },
+    {
+      "id": 44,
+      "nom": "Performance des modèles",
+      "lignes": 4
+    },
+    {
+      "id": 45,
+      "nom": "Contrôles qualité réussis",
+      "lignes": 1
+    }
+  ]
+}
