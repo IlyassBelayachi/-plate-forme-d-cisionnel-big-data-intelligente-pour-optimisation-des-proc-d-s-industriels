@@ -1,0 +1,15 @@
+{
+  "requetes_metabase_reussies": 6,
+  "panneaux_grafana_requetes": {
+    "Offset de fin Kafka": 25,
+    "Débit Kafka": 24,
+    "Lignes par couche": 6,
+    "Contrôles qualité": 1
+  },
+  "debit_max_observe_evenements_par_seconde": 19.973784407964548,
+  "grafana_provisionnement": {
+    "panneaux": 4,
+    "titre": "Supervision du procédé",
+    "connexion_postgresql": "OK"
+  }
+}

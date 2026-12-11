@@ -10,12 +10,13 @@ from datetime import datetime, timezone
 sys.path.append("/app/src")
 
 import psycopg2
-from psycopg2.extras import execute_values
+from psycopg2.extras import Json, execute_values
 
 LAKEHOUSE = "/app/lakehouse"
 MLFLOW_DB = "/app/mlflow/mlflow.db"
 RAPPORTS_QUALITE = "/app/docs/quality"
 EXPERIENCE = "s1m4_regression"
+EXPERIENCE_REEVALUATION = "s1m4_reevaluation"
 
 COUCHES = [
     ("Bronze", "bronze_batch"),
@@ -27,7 +28,8 @@ COUCHES = [
 ]
 
 DDL = """
-DROP TABLE IF EXISTS gold_kpi_minute, gold_cube_segments, model_runs, quality_rules, pipeline_layers;
+DROP TABLE IF EXISTS gold_kpi_minute, gold_cube_segments, model_runs, quality_rules, pipeline_layers,
+    model_reevaluation;
 CREATE TABLE gold_kpi_minute (
     minute timestamp, material_segment int, nb_lignes int,
     humidite_moy double precision, temperature_ambiante_moy double precision,
@@ -40,6 +42,7 @@ CREATE TABLE gold_cube_segments (
 CREATE TABLE model_runs (
     run_name text, mae double precision, rmse double precision, r2 double precision,
     start_time timestamp);
+CREATE TABLE model_reevaluation (decision jsonb NOT NULL);
 CREATE TABLE quality_rules (
     regle text, colonne text, reussie boolean, pct_hors_regle double precision, rapport text);
 CREATE TABLE pipeline_layers (
@@ -89,6 +92,27 @@ def lire_regles_qualite(dossier: str) -> list:
             for r in contenu["resume"]]
 
 
+def lire_derniere_reevaluation(chemin: str):
+    """Lit le rapport du dernier rejeu terminé dans MLflow."""
+    if not os.path.exists(chemin):
+        return None
+    from mlflow.tracking import MlflowClient
+
+    client = MlflowClient(tracking_uri=f"sqlite:///{chemin}")
+    experience = client.get_experiment_by_name(EXPERIENCE_REEVALUATION)
+    if experience is None:
+        return None
+    runs = client.search_runs(
+        [experience.experiment_id], filter_string="attributes.status = 'FINISHED'",
+        order_by=["attributes.end_time DESC", "attributes.run_id DESC"], max_results=1,
+    )
+    if not runs:
+        return None
+    chemin_rapport = client.download_artifacts(runs[0].info.run_id, "decision.json")
+    with open(chemin_rapport, encoding="utf-8") as fichier:
+        return json.load(fichier)
+
+
 def exporter(con, kpi_rows: list, cube_rows: list, couches: list,
              mlflow_db: str = MLFLOW_DB, dossier_qualite: str = RAPPORTS_QUALITE) -> dict:
     """Ecrit toutes les tables de service dans une seule transaction."""
@@ -101,6 +125,7 @@ def exporter(con, kpi_rows: list, cube_rows: list, couches: list,
              r["material_segment"], r["stage1_setpoint_defined"], r["nb_lignes"],
              r["cible_moy"], r["cible_ecart_type"], r["zeros_etape1"]) for r in cube_rows]
     modeles = lire_runs_mlflow(mlflow_db)
+    reevaluation = lire_derniere_reevaluation(mlflow_db)
     regles = lire_regles_qualite(dossier_qualite)
     layers = [(c, t, n, maintenant) for c, t, n in couches]
 
@@ -111,11 +136,14 @@ def exporter(con, kpi_rows: list, cube_rows: list, couches: list,
             execute_values(cur, "INSERT INTO gold_cube_segments VALUES %s", cube)
             if modeles:
                 execute_values(cur, "INSERT INTO model_runs VALUES %s", modeles)
+            if reevaluation is not None:
+                cur.execute("INSERT INTO model_reevaluation VALUES (%s)", (Json(reevaluation),))
             if regles:
                 execute_values(cur, "INSERT INTO quality_rules VALUES %s", regles)
             execute_values(cur, "INSERT INTO pipeline_layers VALUES %s", layers)
     return {"gold_kpi_minute": len(kpi), "gold_cube_segments": len(cube),
-            "model_runs": len(modeles), "quality_rules": len(regles),
+            "model_runs": len(modeles), "model_reevaluation": int(reevaluation is not None),
+            "quality_rules": len(regles),
             "pipeline_layers": len(layers)}
 
 

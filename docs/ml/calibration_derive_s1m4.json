@@ -1,0 +1,45 @@
+{
+  "csv_sha256": "328b82fa84a486bdc968737cf00c752c4f664f3054540b6fee373d842fd03ace",
+  "cible": "Stage1_Output_Measurement4_U_Actual",
+  "calibration": "95e percentile de la valeur absolue des écarts moyens par minute en entraînement",
+  "premier_event_seq_test": 11270,
+  "minutes_communes_exclues": [
+    "2019-03-06T14:00:00"
+  ],
+  "seuil": 1.9146250000000022,
+  "duree_minimale_minutes": 3,
+  "entrainement": {
+    "debut": "2019-03-06T10:52:00",
+    "fin": "2019-03-06T13:59:00",
+    "minutes": 188,
+    "statuts": {
+      "stable": 178,
+      "ecart_a_confirmer": 8,
+      "derive": 2
+    },
+    "episodes": [
+      {
+        "premiere_alerte": "2019-03-06T11:34:00",
+        "derniere_alerte": "2019-03-06T11:35:00",
+        "minutes_en_alerte": 2
+      }
+    ]
+  },
+  "test": {
+    "debut": "2019-03-06T14:01:00",
+    "fin": "2019-03-06T14:47:00",
+    "minutes": 47,
+    "statuts": {
+      "ecart_a_confirmer": 3,
+      "derive": 7,
+      "stable": 37
+    },
+    "episodes": [
+      {
+        "premiere_alerte": "2019-03-06T14:03:00",
+        "derniere_alerte": "2019-03-06T14:09:00",
+        "minutes_en_alerte": 7
+      }
+    ]
+  }
+}

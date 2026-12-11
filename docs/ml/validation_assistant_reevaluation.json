@@ -1,0 +1,105 @@
+{
+  "cible": "Stage1_Output_Measurement4_U_Actual",
+  "source_observation": "gold_kpi_minute",
+  "minute": "2019-03-06T14:03:00",
+  "seuil": 1.9146250000000022,
+  "duree_minimale_minutes": 3,
+  "observation": {
+    "minute": "2019-03-06T14:03:00",
+    "ecart_consigne_moy": 1.962833333333336,
+    "statut": "derive",
+    "minutes_consecutives": 3,
+    "minutes_manquantes_avant": 0
+  },
+  "decision": "examiner_scenario_simule",
+  "motif": "L’écart moyen dépasse le seuil dans le même sens sur plusieurs minutes consécutives.",
+  "simulation": {
+    "source": "simulateur_pedagogique",
+    "commande": "Consigne d'alimentation normalisée",
+    "unite_commande": "pas normalisés du simulateur",
+    "gain_par_pas_simule": 0.75,
+    "variations_autorisees": [
+      -2,
+      -1,
+      0,
+      1,
+      2
+    ],
+    "reference": {
+      "variation_consigne_alimentation": 0,
+      "ecart_simule": 1.962833333333336,
+      "objectif_ecart_absolu": 1.962833333333336
+    },
+    "scenarios": [
+      {
+        "variation_consigne_alimentation": -2,
+        "ecart_simule": 0.4628333333333361,
+        "objectif_ecart_absolu": 0.4628333333333361
+      },
+      {
+        "variation_consigne_alimentation": -1,
+        "ecart_simule": 1.212833333333336,
+        "objectif_ecart_absolu": 1.212833333333336
+      },
+      {
+        "variation_consigne_alimentation": 0,
+        "ecart_simule": 1.962833333333336,
+        "objectif_ecart_absolu": 1.962833333333336
+      },
+      {
+        "variation_consigne_alimentation": 1,
+        "ecart_simule": 2.712833333333336,
+        "objectif_ecart_absolu": 2.712833333333336
+      },
+      {
+        "variation_consigne_alimentation": 2,
+        "ecart_simule": 3.462833333333336,
+        "objectif_ecart_absolu": 3.462833333333336
+      }
+    ],
+    "scenario_retenu": {
+      "variation_consigne_alimentation": -2,
+      "ecart_simule": 0.4628333333333361,
+      "objectif_ecart_absolu": 0.4628333333333361
+    },
+    "amelioration_simulee": 1.5
+  },
+  "derniere_reevaluation_modele": {
+    "mode": "rejeu_historique",
+    "regle": "MAE strictement meilleure et RMSE non dégradée face aux deux comparateurs.",
+    "scores": {
+      "candidat": {
+        "r2": -3.785307074225007,
+        "mae": 0.2772438154297843,
+        "rmse": 0.5172798621332421
+      },
+      "reference": {
+        "r2": -0.28176075133438094,
+        "mae": 0.15828409248078626,
+        "rmse": 0.26771589065205537
+      },
+      "foret_initiale": {
+        "r2": -0.56063724823357,
+        "mae": 0.19821067049702157,
+        "rmse": 0.29540759008083095
+      }
+    },
+    "raisons": [
+      "MAE du candidat supérieure ou égale à celle de foret_initiale.",
+      "RMSE du candidat supérieure à celle de foret_initiale.",
+      "MAE du candidat supérieure ou égale à celle de reference.",
+      "RMSE du candidat supérieure à celle de reference."
+    ],
+    "decision": "rejet",
+    "effectifs": {
+      "evaluation": 1396,
+      "historique": 11135,
+      "nouveau_lot": 1371
+    },
+    "mlflow_run_id": "6ed740f85c59480d82136e183f8f82c6",
+    "modele_retenu": "foret_initiale",
+    "fin_evaluation": "2019-03-06T14:47:20",
+    "debut_evaluation": "2019-03-06T14:23:52",
+    "debut_event_seq_evaluation": 12679
+  }
+}

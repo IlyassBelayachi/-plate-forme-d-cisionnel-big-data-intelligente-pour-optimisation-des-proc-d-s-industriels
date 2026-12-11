@@ -1,0 +1,121 @@
+{
+  "uid": "projet37-supervision",
+  "title": "Supervision du procédé",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Offset de fin Kafka",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "projet37-postgresql"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "projet37-postgresql"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT ts AS time, messages_total FROM stream_metrics WHERE $__timeFilter(ts) AND topic = 'process_events' ORDER BY ts",
+          "format": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Débit Kafka",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "projet37-postgresql"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "projet37-postgresql"
+          },
+          "rawQuery": true,
+          "rawSql": "WITH relevés AS (SELECT ts, messages_total, lag(ts) OVER (ORDER BY ts) AS precedent, lag(messages_total) OVER (ORDER BY ts) AS total_precedent FROM stream_metrics WHERE $__timeFilter(ts) AND topic = 'process_events') SELECT ts AS time, (messages_total-total_precedent) / NULLIF(EXTRACT(EPOCH FROM ts-precedent),0) AS evenements_par_seconde FROM relevés WHERE messages_total >= total_precedent ORDER BY ts",
+          "format": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Lignes par couche",
+      "type": "table",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "projet37-postgresql"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "projet37-postgresql"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT couche, table_name, nb_lignes FROM pipeline_layers ORDER BY couche, table_name",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Contrôles qualité",
+      "type": "stat",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "projet37-postgresql"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "projet37-postgresql"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) FILTER (WHERE reussie) AS reussies, count(*) AS total FROM quality_rules",
+          "format": "table"
+        }
+      ]
+    }
+  ]
+}

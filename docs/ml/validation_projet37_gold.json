@@ -1,0 +1,108 @@
+{
+  "source": "PostgreSQL gold_kpi_minute (export Spark Delta)",
+  "minutes_gold": 236,
+  "minutes_test_concordantes_avec_csv": 47,
+  "minutes_en_alerte": [
+    "2019-03-06T14:03:00",
+    "2019-03-06T14:04:00",
+    "2019-03-06T14:05:00",
+    "2019-03-06T14:06:00",
+    "2019-03-06T14:07:00",
+    "2019-03-06T14:08:00",
+    "2019-03-06T14:09:00"
+  ],
+  "cas_operateur": {
+    "14:03": {
+      "cible": "Stage1_Output_Measurement4_U_Actual",
+      "source_observation": "gold_kpi_minute",
+      "minute": "2019-03-06T14:03:00",
+      "seuil": 1.9146250000000022,
+      "duree_minimale_minutes": 3,
+      "observation": {
+        "minute": "2019-03-06T14:03:00",
+        "ecart_consigne_moy": 1.962833333333336,
+        "statut": "derive",
+        "minutes_consecutives": 3,
+        "minutes_manquantes_avant": 0
+      },
+      "decision": "examiner_scenario_simule",
+      "motif": "L\u2019\u00e9cart moyen d\u00e9passe le seuil dans le m\u00eame sens sur plusieurs minutes cons\u00e9cutives.",
+      "simulation": {
+        "source": "simulateur_pedagogique",
+        "commande": "Consigne d'alimentation normalis\u00e9e",
+        "unite_commande": "pas normalis\u00e9s du simulateur",
+        "gain_par_pas_simule": 0.75,
+        "variations_autorisees": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "reference": {
+          "variation_consigne_alimentation": 0,
+          "ecart_simule": 1.962833333333336,
+          "objectif_ecart_absolu": 1.962833333333336
+        },
+        "scenarios": [
+          {
+            "variation_consigne_alimentation": -2,
+            "ecart_simule": 0.4628333333333361,
+            "objectif_ecart_absolu": 0.4628333333333361
+          },
+          {
+            "variation_consigne_alimentation": -1,
+            "ecart_simule": 1.212833333333336,
+            "objectif_ecart_absolu": 1.212833333333336
+          },
+          {
+            "variation_consigne_alimentation": 0,
+            "ecart_simule": 1.962833333333336,
+            "objectif_ecart_absolu": 1.962833333333336
+          },
+          {
+            "variation_consigne_alimentation": 1,
+            "ecart_simule": 2.712833333333336,
+            "objectif_ecart_absolu": 2.712833333333336
+          },
+          {
+            "variation_consigne_alimentation": 2,
+            "ecart_simule": 3.462833333333336,
+            "objectif_ecart_absolu": 3.462833333333336
+          }
+        ],
+        "scenario_retenu": {
+          "variation_consigne_alimentation": -2,
+          "ecart_simule": 0.4628333333333361,
+          "objectif_ecart_absolu": 0.4628333333333361
+        },
+        "amelioration_simulee": 1.5
+      }
+    },
+    "14:10": {
+      "cible": "Stage1_Output_Measurement4_U_Actual",
+      "source_observation": "gold_kpi_minute",
+      "minute": "2019-03-06T14:10:00",
+      "seuil": 1.9146250000000022,
+      "duree_minimale_minutes": 3,
+      "observation": {
+        "minute": "2019-03-06T14:10:00",
+        "ecart_consigne_moy": -0.19859452630555297,
+        "statut": "stable",
+        "minutes_consecutives": 0,
+        "minutes_manquantes_avant": 0
+      },
+      "decision": "surveiller",
+      "motif": "L\u2019\u00e9cart moyen est inf\u00e9rieur au seuil."
+    },
+    "14:00": {
+      "cible": "Stage1_Output_Measurement4_U_Actual",
+      "source_observation": "gold_kpi_minute",
+      "minute": "2019-03-06T14:00:00",
+      "seuil": 1.9146250000000022,
+      "duree_minimale_minutes": 3,
+      "decision": "abstention",
+      "motif": "\u00c9cart \u00e0 la consigne indisponible \u00e0 cette minute."
+    }
+  }
+}

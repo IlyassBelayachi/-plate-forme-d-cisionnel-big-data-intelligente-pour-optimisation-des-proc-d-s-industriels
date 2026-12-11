@@ -1,6 +1,6 @@
 # Rapport de qualité : couche Silver
 
-Généré le 2026-12-08 01:07 UTC avec Great Expectations.
+Généré le 2026-12-10 21:59 UTC avec Great Expectations.
 Résultat : **14 règles réussies sur 14**.
 
 | Règle | Colonne | Résultat | % hors règle |

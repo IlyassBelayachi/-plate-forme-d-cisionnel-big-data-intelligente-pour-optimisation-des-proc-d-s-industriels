@@ -1,0 +1,54 @@
+# Recréer les tableaux de bord
+
+Dans Metabase, ajouter PostgreSQL avec l’hôte `postgres`, le port `5432`, la base `bigdata` et les identifiants du déploiement. La base d’application Metabase et la base métier sont distinctes. Docker Compose provisionne la source de données et le tableau **Supervision du procédé** dans Grafana. Les requêtes ci-dessous servent aussi à recréer les panneaux manuellement.
+
+## Metabase
+
+Créer une carte par requête. Utiliser une série temporelle pour les trois premières, des barres par segment pour la quatrième, un tableau pour le modèle et un indicateur pour la qualité.
+
+```sql
+SELECT minute, cible_moy FROM gold_kpi_minute ORDER BY minute;
+SELECT minute, ecart_consigne_moy FROM gold_kpi_minute ORDER BY minute;
+SELECT minute, zeros_etape1 FROM gold_kpi_minute ORDER BY minute;
+SELECT material_segment, cible_moy, cible_ecart_type
+FROM gold_cube_segments WHERE libelle LIKE '%toutes consignes' ORDER BY material_segment;
+SELECT run_name, mae, rmse, r2 FROM model_runs ORDER BY mae;
+SELECT count(*) FILTER (WHERE reussie) AS reussies, count(*) AS total FROM quality_rules;
+```
+
+## Grafana
+
+Utiliser le format **Time series** pour les deux premières requêtes. `messages_total` est l’offset de fin du topic et représente une position cumulée dans ce scénario à une partition. Pour le débit, la requête écarte les écarts négatifs lorsqu’un topic a été recréé.
+
+```sql
+SELECT ts AS time, messages_total
+FROM stream_metrics
+WHERE $__timeFilter(ts) AND topic = 'process_events'
+ORDER BY ts;
+
+WITH relevés AS (
+  SELECT ts, messages_total,
+         lag(ts) OVER (ORDER BY ts) AS ts_precedent,
+         lag(messages_total) OVER (ORDER BY ts) AS total_precedent
+  FROM stream_metrics
+  WHERE $__timeFilter(ts) AND topic = 'process_events'
+)
+SELECT ts AS time,
+       (messages_total - total_precedent) / NULLIF(EXTRACT(EPOCH FROM ts - ts_precedent), 0)
+           AS evenements_par_seconde
+FROM relevés
+WHERE messages_total >= total_precedent
+ORDER BY ts;
+
+SELECT table_name, nb_lignes FROM pipeline_layers ORDER BY couche, table_name;
+SELECT count(*) FILTER (WHERE reussie) AS reussies, count(*) AS total FROM quality_rules;
+```
+
+Pour la démonstration du débit, lancer le moniteur depuis une fenêtre et un rejeu limité depuis une autre.
+
+```powershell
+docker compose exec spark python src/serving/monitor_kafka.py --intervalle 2 --duree 50
+docker compose exec spark python src/generator/replay_to_kafka.py --rate 20 --max 600
+```
+
+Pour la démo sur le dashboard historique, sélectionner le 6 mars 2019 à partir de 14 h 01, heure du procédé. Les relevés de débit Kafka utilisent l’heure de la démonstration.

@@ -31,6 +31,13 @@ def metriques(pred: DataFrame) -> dict:
     return sortie
 
 
+def ajuster_foret(train: DataFrame, entrees: list):
+    assembleur = VectorAssembler(inputCols=entrees, outputCol="features", handleInvalid="skip")
+    foret = RandomForestRegressor(featuresCol="features", labelCol="cible", numTrees=100,
+                                 maxDepth=8, minInstancesPerNode=5, seed=42)
+    return Pipeline(stages=[assembleur, foret]).fit(train)
+
+
 def entrainer(spark: SparkSession, df: DataFrame, tracking_uri: str = TRACKING_URI,
               artifacts_uri: str = ARTIFACTS_URI, dossier_rapport: str = "/app/docs/ml") -> list:
     entrees = [c for c in df.columns if c not in NON_FEATURES]
@@ -75,9 +82,7 @@ def entrainer(spark: SparkSession, df: DataFrame, tracking_uri: str = TRACKING_U
     enregistrer("regression_lineaire", lin.transform(test),
                 {"algo": "LinearRegression", "regParam": 0.1, "elasticNetParam": 0.5}, lin)
 
-    rf_est = RandomForestRegressor(featuresCol="features", labelCol="cible", numTrees=100,
-                                   maxDepth=8, minInstancesPerNode=5, seed=42)
-    rf = Pipeline(stages=[assembleur, rf_est]).fit(train)
+    rf = ajuster_foret(train, entrees)
     enregistrer("random_forest", rf.transform(test),
                 {"algo": "RandomForestRegressor", "numTrees": 100, "maxDepth": 8,
                  "minInstancesPerNode": 5, "seed": 42}, rf)

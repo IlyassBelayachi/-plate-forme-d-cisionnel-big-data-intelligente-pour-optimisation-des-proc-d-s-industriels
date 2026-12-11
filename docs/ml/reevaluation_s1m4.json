@@ -1,0 +1,38 @@
+{
+  "mode": "rejeu_historique",
+  "decision": "rejet",
+  "modele_retenu": "foret_initiale",
+  "raisons": [
+    "MAE du candidat supérieure ou égale à celle de foret_initiale.",
+    "RMSE du candidat supérieure à celle de foret_initiale.",
+    "MAE du candidat supérieure ou égale à celle de reference.",
+    "RMSE du candidat supérieure à celle de reference."
+  ],
+  "regle": "MAE strictement meilleure et RMSE non dégradée face aux deux comparateurs.",
+  "effectifs": {
+    "historique": 11135,
+    "nouveau_lot": 1371,
+    "evaluation": 1396
+  },
+  "debut_event_seq_evaluation": 12679,
+  "debut_evaluation": "2019-03-06T14:23:52",
+  "fin_evaluation": "2019-03-06T14:47:20",
+  "scores": {
+    "reference": {
+      "mae": 0.15828409248078626,
+      "rmse": 0.26771589065205537,
+      "r2": -0.28176075133438117
+    },
+    "foret_initiale": {
+      "mae": 0.19821067049702157,
+      "rmse": 0.29540759008083095,
+      "r2": -0.5606372482335704
+    },
+    "candidat": {
+      "mae": 0.2772438154297843,
+      "rmse": 0.5172798621332421,
+      "r2": -3.785307074225006
+    }
+  },
+  "mlflow_run_id": "454618eaa60e48b3b5192610bb399aac"
+}
