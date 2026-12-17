@@ -14,9 +14,22 @@ flowchart LR
   PostgreSQL --> Metabase
   PostgreSQL --> Grafana
   PostgreSQL --> Agent
-  Agent --> LLM
+  Agent --> Ollama["Ollama (conteneur)"]
   Agent --> Mémoire
+  Agent --> Journal["Journal + validation"]
+  Rapports --> Agent
 ```
+
+## Lancer tout en une commande
+
+Prérequis : Docker Desktop (WSL2) et le fichier `data/raw/continuous_factory_process.csv` ([jeu Supergus sur Kaggle](https://www.kaggle.com/datasets/supergus/multistage-continuousflow-manufacturing-process)).
+
+```powershell
+.\demarrer.ps1          # Windows (ajouter -Gpu pour utiliser une carte NVIDIA)
+./demarrer.sh            # Linux ou macOS
+```
+
+Le script crée `.env`, construit l’image, démarre les services (dont Ollama), télécharge et configure le modèle de l’agent, rejoue le flux Kafka puis déclenche le DAG Airflow. La première exécution télécharge environ 2,5 Go pour le modèle.
 
 ## Reproduire le pipeline
 
@@ -46,15 +59,38 @@ Déclencher `pipeline_process_industriel` depuis [Airflow](http://localhost:8080
 
 Arrêter les services avec `docker compose stop` pour conserver les données Kafka du conteneur. Si Kafka est recréé, reconstruire ensemble la couche Bronze flux et son checkpoint avant de rejouer la source.
 
-## Démontrer l’agent Projet 37
+## Agent Projet 37
 
-Sur le poste Windows, démarrer Ollama et installer le modèle local avec `ollama pull qwen3:4b`. Depuis le conteneur Spark, l’agent contacte par défaut `http://host.docker.internal:11434/v1`. Une API compatible Chat Completions acceptant les appels d’outils peut être sélectionnée via `AGENT_LLM_URL`, `AGENT_LLM_MODEL` et, si nécessaire, `AGENT_LLM_KEY`, passés au processus de l’agent.
+L’agent répond à un opérateur sur l’état du procédé. Le LLM tourne dans le conteneur `ollama`. Le service `ollama-init` télécharge `qwen3:4b` puis crée le modèle `agent-procede` à partir de [`docker/ollama/Modelfile.base`](docker/ollama/Modelfile.base) et du [contexte métier](docker/ollama/contexte_procede.md) tiré de nos mesures.
 
 ```powershell
-docker compose exec spark python src/serving/agent_procede.py --session soutenance --question "Explique la dérive du 6 mars 2019 à 14 h 03."
-docker compose exec spark python src/serving/agent_procede.py --session soutenance --question "Compare les réglages pour cette minute et donne la dernière décision MLflow."
+docker compose exec spark python src/serving/agent_procede.py --session demo --question "Explique la dérive du 6 mars 2019 à 14 h 03."
+docker compose exec spark python src/serving/agent_procede.py --session demo --question "Compare les réglages pour cette minute."
+docker compose exec spark python src/serving/agent_procede.py --lister
+docker compose exec spark python src/serving/agent_procede.py --valider 1 --decision refuser --operateur "Nom" --commentaire "gain simulé seulement"
 ```
 
-Le LLM choisit parmi trois outils en lecture seule et reçoit leurs résultats. L’agent affiche ensuite les mesures historiques, les résultats simulés et le verdict MLflow directement à partir des sorties d’outils. La mémoire SQLite réinjecte les six derniers échanges de la session. Une nouvelle valeur de `--session` ouvre une conversation distincte. Le simulateur compare une commande normalisée à cinq niveaux bornés. Ses coefficients servent à la démonstration.
+- **Outils, en lecture seule :** `consulter_etat` et `comparer_reglages` (Gold dans PostgreSQL), `consulter_reevaluation` (verdict MLflow exporté), `rechercher_documentation` (recherche BM25 dans les rapports de modèle, de qualité, de calibration et de limites).
+- **Ancrage sur nos données :** les chiffres affichés sont construits à partir des sorties d’outils, pas du texte libre du LLM. La mémoire SQLite réinjecte les six derniers échanges de la session.
+- **Garde-fous :** refus des demandes d’écriture, de modification de consigne ou de contournement des instructions ([`garde_fous.py`](src/serving/garde_fous.py)). Chaque question, appel d’outil, refus et validation est journalisé dans `data/agent/journal.jsonl`. Une recommandation n’est jamais appliquée : elle est enregistrée « en attente » jusqu’à la décision d’un opérateur.
+- **Scénario dégradé :** si le LLM ne répond pas, l’agent bascule sur des règles et appelle directement les outils.
 
-[Trace initiale de validation des appels d’outils, avant le formatage contrôlé des réponses](docs/ml/validation_agent_llm.json).
+## Tests et évaluation
+
+```powershell
+docker compose exec spark python -m pytest --cov=src                 # tests unitaires et d’intégration Spark
+docker compose exec spark python src/serving/evaluer_agent.py        # mesure de l’agent sur le jeu de test (LLM requis)
+docker compose exec spark python src/serving/evaluer_agent.py --mode regles
+```
+
+La CI GitHub Actions exécute les tests à chaque pull request et valide `docker-compose.yml`. Le jeu de test de l’agent compte 34 questions ([`tests/agent/jeu_de_test.jsonl`](tests/agent/jeu_de_test.jsonl)) : état, réglages, MLflow, documentation, minute manquante, hors période, injections et dialogue sur deux tours. Le résultat est écrit dans `docs/ml/evaluation_agent.json`.
+
+## Limites
+
+Voir [docs/LIMITES.md](docs/LIMITES.md). En résumé, le modèle (R² -0,003) ne justifie aucun réglage réel, le simulateur est pédagogique et le flux est rejoué.
+
+## Suivi et compte rendu
+
+- [Fiches de suivi](docs/suivi/) (une par semaine).
+- [Squelette du compte rendu](docs/compte_rendu/compte_rendu_projet37.md).
+- [Scripts de diagnostic](diagnostics/) utilisés pour explorer le jeu de données.

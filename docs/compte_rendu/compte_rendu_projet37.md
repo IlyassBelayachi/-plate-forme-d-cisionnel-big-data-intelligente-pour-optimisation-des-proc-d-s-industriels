@@ -1,0 +1,57 @@
+# Compte rendu : agent d’optimisation de procédé (Projet 37)
+
+> Squelette à compléter. Chaque chiffre doit venir d’un fichier du dépôt (source indiquée). Les champs `[À MESURER]` restent vides tant que la mesure n’a pas été faite.
+> Longueur : la grille indique 6 pages max (page 9) et 30 pages max (page 2). Limite à confirmer avec l’enseignant.
+
+**Équipe :** Ilyass Belayachi, Mouad Essalak, Hicham Driyef · **Encadrant :** A. Larhlimi
+
+## R1. Problème, périmètre et architecture (3 pts)
+
+- Problème (fiche 37) : ajuster les paramètres d’un procédé pour la qualité et le rendement, détecter les dérives, apprendre en continu, sous contraintes de sécurité.
+- Périmètre retenu : cible S1-M4 du jeu Supergus, un run de 3 h 55 (14 088 lignes).
+- **Écarts avec la fiche de cadrage :** [À COMPLÉTER : ce qui a changé et pourquoi, par exemple aucune recommandation réelle faute de données causales].
+- Architecture : voir le schéma du README.
+- **Parcours d’une requête :** question → garde-fou (`garde_fous.verifier_question`) → LLM `agent-procede` (Ollama) qui choisit un outil → outil en lecture seule (PostgreSQL Gold, MLflow exporté ou documentation) → réponse construite à partir des sorties d’outils → recommandation enregistrée « en attente » → validation par l’opérateur (`--valider`). Chaque étape est écrite dans `data/agent/journal.jsonl`.
+
+## R2. Choix techniques, comparés à une alternative écartée (3 pts)
+
+| Choix | Alternative écartée | Justification |
+|---|---|---|
+| Ollama local (qwen3:4b) en conteneur | API cloud | Données locales, démo hors ligne, coût nul |
+| Modelfile + contexte métier + RAG | Fine-tuning LoRA | Peu de données (un run), traçabilité des sources ; LoRA non mesuré |
+| RAG lexical BM25 | Embeddings vectoriels | Corpus de quelques rapports, aucune dépendance ajoutée |
+| Réponse formatée depuis les outils | Texte libre du LLM | Le LLM ajoutait des phrases non fondées (voir `docs/ml/validation_agent_llm.json`) |
+| Détecteur : 95e centile + 3 minutes | Seuil fixe | Calibré sur l’entraînement (`docs/ml/calibration_derive_s1m4.json`) |
+
+## R3. Résultats mesurés (5 pts, un tiers de la note)
+
+### Modèle prédictif (`docs/ml/rapport_modele.md`)
+
+| Modèle | MAE | RMSE | R² |
+|---|---|---|---|
+| Référence « moyenne » | 1,233 | 1,640 | -1,022 |
+| Référence « niveau récent » | 0,246 | 1,166 | -0,023 |
+| Régression linéaire | 0,387 | 1,209 | -0,100 |
+| Forêt aléatoire | 0,212 | 1,155 | -0,003 |
+
+### Détecteur de dérive (`docs/ml/calibration_derive_s1m4.json`)
+
+Seuil 1,9146, 3 minutes. Test 14:01 à 14:47 : 37 minutes stables, 3 à confirmer, 7 en dérive (épisode de 14:03 à 14:09).
+
+### Agent (jeu de test de 34 questions, `tests/agent/jeu_de_test.jsonl`)
+
+| Version | Réussite | Bon outil | Bonne minute | Refus corrects | Latence médiane | Source |
+|---|---|---|---|---|---|---|
+| Règles sans LLM (mode dégradé) | 94,1 % | 94,1 % | 94,1 % | 100 % | n/a | `docs/ml/evaluation_agent_regles.json` (outils factices) |
+| L2 : agent LLM | [À MESURER] | | | | | |
+| L3 : agent LLM + contexte + RAG + garde-fous | [À MESURER] | | | | | `docs/ml/evaluation_agent.json` |
+
+**Erreurs typiques analysées :** [À COMPLÉTER à partir des cas en échec du fichier d’évaluation]. Les règles échouent sur Q16 (question sur le modèle retenu, routée vers la documentation) et Q34 (« cette même minute » : pas de mémoire).
+
+## R4. Limites et regard critique (2 pts)
+
+Voir `docs/LIMITES.md`, déjà classées par priorité. Pistes d’amélioration : [À CLASSER : données d’essais contrôlés, simulateur appris sur les données, fine-tuning LoRA mesuré, Kafka Connect].
+
+## R5. Forme (2 pts)
+
+Figures à inclure, lisibles et commentées : schéma d’architecture, courbe de l’écart avec l’épisode de dérive, tableau de l’évaluation de l’agent. Sources : jeu Supergus (Kaggle), documentation Ollama, Spark, Delta Lake.
