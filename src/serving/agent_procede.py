@@ -6,11 +6,18 @@ from datetime import datetime
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
+import time
+from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 from assistant_procede import RACINE, RAPPORT, expliquer
+from connaissances import rechercher
 from detecter_derive import lire_gold
+from garde_fous import (
+    Journal, enregistrer_recommandation, lister_recommandations, valider_recommandation, verifier_question,
+)
 
 
 INSTRUCTIONS = (
@@ -26,14 +33,24 @@ INSTRUCTIONS = (
     "L’action opérateur concerne le procédé. Un verdict MLflow concerne le modèle "
     "et provient uniquement de consulter_reevaluation. Omet le verdict MLflow "
     "si cet outil n’a pas donné de résultat dans le tour en cours. "
-    "Indique la source de chaque résultat et n’invente aucun gain."
+    "Indique la source de chaque résultat et n’invente aucun gain. "
+    "Pour une question sur la méthode, le modèle, la qualité des données, le seuil ou les limites, "
+    "appelle rechercher_documentation et cite la source. "
+    "Tu es en lecture seule : tu ne modifies jamais le procédé ; une recommandation est une "
+    "proposition que l’opérateur doit valider."
 )
+CONTEXTE = RACINE / "docker" / "ollama" / "contexte_procede.md"
+if CONTEXTE.exists():
+    INSTRUCTIONS += "\n\n" + CONTEXTE.read_text(encoding="utf-8")
+JOURNAL_DEFAUT = RACINE / "data" / "agent" / "journal.jsonl"
+DATE_RUN = "2019-03-06"
 FENETRE_MEMOIRE = 6
 MAX_APPELS = 8
 
 
-def definition_outil(nom, description, exige_minute):
-    proprietes = {"minute": {"type": "string", "description": "Date locale ISO, ex. 2019-03-06T14:03"}} if exige_minute else {}
+def definition_outil(nom, description, exige_minute, proprietes=None):
+    if proprietes is None:
+        proprietes = {"minute": {"type": "string", "description": "Date locale ISO, ex. 2019-03-06T14:03"}} if exige_minute else {}
     return {"type": "function", "function": {
         "name": nom, "description": description, "parameters": {
             "type": "object", "properties": proprietes, "required": list(proprietes),
@@ -46,6 +63,12 @@ OUTILS = [
     definition_outil("consulter_etat", "Lit l’état historique et explique la dérive à une minute.", True),
     definition_outil("comparer_reglages", "Compare les réglages simulés à une minute en dérive.", True),
     definition_outil("consulter_reevaluation", "Lit la dernière décision de réévaluation MLflow exportée.", False),
+    definition_outil(
+        "rechercher_documentation",
+        "Cherche dans les rapports du projet (modèle, qualité Silver, calibration du détecteur, réévaluation, limites).",
+        False,
+        {"requete": {"type": "string", "description": "Mots-clés de la recherche"}},
+    ),
 ]
 
 
@@ -55,6 +78,11 @@ def executer_outil(nom, arguments):
     if nom == "consulter_reevaluation" and not arguments:
         _, derniere = lire_gold(avec_reevaluation=True)
         return {"source": "model_reevaluation", "reevaluation": derniere}
+    if nom == "rechercher_documentation" and set(arguments) == {"requete"} and isinstance(arguments["requete"], str):
+        passages = rechercher(arguments["requete"])
+        if not passages:
+            return {"source": "documentation", "decision": "abstention", "motif": "Aucun passage pertinent trouvé.", "passages": []}
+        return {"source": "documentation", "passages": passages}
     if nom not in {"consulter_etat", "comparer_reglages"} or set(arguments) != {"minute"}:
         raise ValueError("Outil inconnu ou arguments invalides.")
     minute = datetime.fromisoformat(arguments["minute"])
@@ -89,6 +117,11 @@ def presenter_resultat(nom, resultat):
     """Formate les faits avec leur provenance, indépendamment du texte du LLM."""
     if "erreur" in resultat:
         return f"Outil {nom} — {resultat['erreur']}"
+    if nom == "rechercher_documentation":
+        if not resultat["passages"]:
+            return "### Documentation\nAbstention : aucun passage pertinent trouvé dans les rapports."
+        extraits = [f"- `{p['source']}` : {p['extrait'][:400]}" for p in resultat["passages"]]
+        return "### Documentation du projet\n" + "\n".join(extraits)
     if nom == "consulter_reevaluation":
         reevaluation = resultat["reevaluation"]
         if reevaluation is None:
@@ -124,16 +157,31 @@ def presenter_resultat(nom, resultat):
         f"Scénario retenu : **{choisi['variation_consigne_alimentation']:+d} pas simulés**. "
         f"Réduction simulée de l’écart absolu : **{simulation['amelioration_simulee']:.4f}**.",
     ]
+    if "recommandation_id" in resultat:
+        lignes.append(
+            f"Proposition n° {resultat['recommandation_id']} **en attente de validation** par un opérateur. "
+            "Rien n’est appliqué au procédé."
+        )
     return historique + "\n\n" + "\n".join(lignes)
 
 
-def traiter(question, historique, llm, executer=executer_outil):
-    messages = [{"role": "system", "content": INSTRUCTIONS}, *historique]
+def traiter(question, historique, llm, executer=executer_outil, journal=None):
+    journal = journal or Journal(None)
     tour = [{"role": "user", "content": question}]
+    refus = verifier_question(question)
+    if refus:
+        journal.ecrire("refus", question=question, motif=refus)
+        tour.append({"role": "assistant", "content": f"Demande refusée : {refus}. L’agent est en lecture seule et répond sur l’état du procédé."})
+        return tour
+    messages = [{"role": "system", "content": INSTRUCTIONS}, *historique]
     appels_effectues = 0
     faits = {}
     while appels_effectues <= MAX_APPELS:
-        message = llm(messages + tour)
+        try:
+            message = llm(messages + tour)
+        except (URLError, TimeoutError, OSError, KeyError, ValueError) as erreur:
+            journal.ecrire("llm_indisponible", erreur=str(erreur))
+            return [tour[0], {"role": "assistant", "content": mode_degrade(question, executer, journal)}]
         tour.append(message)
         appels = message.get("tool_calls") or []
         if not appels:
@@ -149,10 +197,16 @@ def traiter(question, historique, llm, executer=executer_outil):
         for appel in appels:
             fonction = appel["function"]
             arguments = fonction.get("arguments") or "{}"
+            debut = time.perf_counter()
             try:
                 resultat = executer(fonction["name"], json.loads(arguments))
             except (ValueError, TypeError) as erreur:
                 resultat = {"erreur": str(erreur)}
+            journal.ecrire(
+                "appel_outil", outil=fonction["name"], arguments=arguments,
+                statut="erreur" if "erreur" in resultat else resultat.get("action_operateur", resultat.get("decision", "ok")),
+                duree_s=round(time.perf_counter() - debut, 3),
+            )
             faits[(fonction["name"], arguments)] = presenter_resultat(fonction["name"], resultat)
             tour.append({
                 "role": "tool", "tool_call_id": appel["id"],
@@ -162,7 +216,57 @@ def traiter(question, historique, llm, executer=executer_outil):
     raise RuntimeError("Le LLM n’a pas conclu dans la limite d’appels d’outils.")
 
 
-def echanger(base, session, question, llm, executer=executer_outil):
+MINUTE_ISO = re.compile(r"(\d{4}-\d{2}-\d{2})[T ](\d{1,2}):(\d{2})")
+MINUTE_TEXTE = re.compile(r"\b(\d{1,2})\s*(?:h|:)\s*(\d{2})\b")
+
+
+def extraire_minute(question):
+    """Minute ISO ou heure seule ; une heure seule désigne le run unique du 6 mars 2019."""
+    trouve = MINUTE_ISO.search(question)
+    if trouve:
+        jour, heure, minute = trouve.groups()
+        return f"{jour}T{int(heure):02d}:{minute}"
+    trouve = MINUTE_TEXTE.search(question)
+    if trouve:
+        heure, minute = trouve.groups()
+        return f"{DATE_RUN}T{int(heure):02d}:{minute}"
+    return None
+
+
+def choisir_outils(question):
+    """Règles du mode dégradé, sans LLM. Servent aussi de référence dans l’évaluation."""
+    texte = question.lower()
+    minute = extraire_minute(question)
+    appels = []
+    if minute:
+        nom = "comparer_reglages" if re.search(r"r[ée]glage|sc[ée]nario|compar|recommand", texte) else "consulter_etat"
+        appels.append((nom, {"minute": minute}))
+    if re.search(r"mlflow|r[ée][ée]valuation|candidat", texte):
+        appels.append(("consulter_reevaluation", {}))
+    if not appels and re.search(r"seuil|mod[eè]le|qualit|limite|m[ée]thode|r2|r²|mae|rmse|great expectations|variable", texte):
+        appels.append(("rechercher_documentation", {"requete": question}))
+    return appels
+
+
+def mode_degrade(question, executer=executer_outil, journal=None):
+    journal = journal or Journal(None)
+    faits = []
+    for nom, arguments in choisir_outils(question):
+        try:
+            resultat = executer(nom, arguments)
+        except (ValueError, TypeError, OSError) as erreur:
+            resultat = {"erreur": str(erreur)}
+        journal.ecrire("appel_outil", outil=nom, arguments=arguments, mode="degrade",
+                       statut="erreur" if "erreur" in resultat else "ok")
+        faits.append(presenter_resultat(nom, resultat))
+    entete = "Mode dégradé : le LLM est indisponible. Réponse construite par règles à partir des outils."
+    if not faits:
+        return entete + " Précisez une minute (ex. 2019-03-06T14:03) ou demandez la dernière réévaluation MLflow."
+    return entete + "\n\n" + "\n\n".join(faits)
+
+
+def echanger(base, session, question, llm, executer=executer_outil, journal=None):
+    journal = journal or Journal(None)
     base.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(base)) as connexion, connexion:
         connexion.execute("PRAGMA journal_mode=WAL")
@@ -176,25 +280,62 @@ def echanger(base, session, question, llm, executer=executer_outil):
             (session, FENETRE_MEMOIRE),
         ).fetchall()
         historique = [message for (tour,) in reversed(recents) for message in json.loads(tour)]
-        tour = traiter(question, historique, llm, executer)
+
+        def executer_avec_validation(nom, arguments):
+            resultat = executer(nom, arguments)
+            if nom == "comparer_reglages" and isinstance(resultat, dict) and "simulation" in resultat:
+                proposition = resultat["simulation"]["scenario_retenu"]
+                resultat["recommandation_id"] = enregistrer_recommandation(
+                    connexion, session, resultat["minute"], proposition)
+                journal.ecrire("recommandation_en_attente", id=resultat["recommandation_id"],
+                               session=session, minute=resultat["minute"], proposition=proposition)
+            return resultat
+
+        journal.ecrire("question", session=session, question=question)
+        tour = traiter(question, historique, llm, executer_avec_validation, journal)
         connexion.execute("INSERT INTO tours(session, messages) VALUES (?, ?)", (session, json.dumps(tour)))
+        journal.ecrire("reponse", session=session, reponse=tour[-1]["content"])
         return tour[-1]["content"]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--session", required=True)
-    parser.add_argument("--question", required=True)
+    parser.add_argument("--session")
+    parser.add_argument("--question")
     parser.add_argument("--memoire", type=Path, default=RACINE / "data" / "agent" / "memoire.sqlite3")
+    parser.add_argument("--journal", type=Path, default=JOURNAL_DEFAUT)
+    parser.add_argument("--valider", type=int, metavar="ID", help="valider ou refuser une recommandation")
+    parser.add_argument("--decision", choices=["accepter", "refuser"])
+    parser.add_argument("--operateur")
+    parser.add_argument("--commentaire", default="")
+    parser.add_argument("--lister", action="store_true", help="lister les recommandations et leur statut")
     args = parser.parse_args()
-    url = os.environ.get("AGENT_LLM_URL", "http://host.docker.internal:11434/v1")
-    modele = os.environ.get("AGENT_LLM_MODEL", "qwen3:4b")
+    journal = Journal(args.journal)
+
+    if args.lister or args.valider is not None:
+        args.memoire.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(args.memoire)) as connexion, connexion:
+            if args.valider is not None:
+                if not args.decision or not args.operateur:
+                    parser.error("--valider exige --decision et --operateur.")
+                statut = valider_recommandation(connexion, args.valider, args.decision, args.operateur, args.commentaire)
+                journal.ecrire("validation", id=args.valider, statut=statut, operateur=args.operateur,
+                               commentaire=args.commentaire)
+                print(f"Recommandation {args.valider} : {statut} par {args.operateur}.")
+            for ligne in lister_recommandations(connexion):
+                print(" | ".join("" if v is None else str(v) for v in ligne))
+        return
+
+    if not args.session or not args.question:
+        parser.error("--session et --question sont obligatoires.")
+    url = os.environ.get("AGENT_LLM_URL", "http://ollama:11434/v1")
+    modele = os.environ.get("AGENT_LLM_MODEL", "agent-procede")
     cle = os.environ.get("AGENT_LLM_KEY")
 
     def llm(messages):
         return appeler_llm(messages, url, modele, cle)
 
-    print(echanger(args.memoire, args.session, args.question, llm))
+    print(echanger(args.memoire, args.session, args.question, llm, journal=journal))
 
 
 if __name__ == "__main__":
