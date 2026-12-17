@@ -1,0 +1,6 @@
+# Configuration du modèle de l’agent Projet 37 (complétée par initialiser.sh).
+FROM qwen3:4b
+# Réponses stables et reproductibles pour l’évaluation.
+PARAMETER temperature 0.2
+PARAMETER top_p 0.9
+PARAMETER num_ctx 8192

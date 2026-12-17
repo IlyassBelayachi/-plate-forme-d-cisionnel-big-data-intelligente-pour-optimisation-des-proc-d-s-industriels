@@ -1,6 +1,8 @@
 services:
   spark:
-    build: ./docker/spark
+    build:
+      context: .
+      dockerfile: docker/spark/Dockerfile
     image: bigdata/spark-delta:dev
     container_name: spark-dev
     working_dir: /app
@@ -9,10 +11,40 @@ services:
       GIT_PYTHON_REFRESH: quiet
       POSTGRES_HOST: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      AGENT_LLM_URL: http://ollama:11434/v1
+      AGENT_LLM_MODEL: agent-procede
     volumes:
       - ./:/app
       - ivy-cache:/root/.ivy2
     command: ["sleep", "infinity"]
+
+  # LLM local de l’agent Projet 37. Le modèle est téléchargé puis configuré par ollama-init.
+  ollama:
+    image: ollama/ollama:0.40.23
+    container_name: ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  ollama-init:
+    image: ollama/ollama:0.40.23
+    container_name: ollama-init
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    volumes:
+      - ./docker/ollama:/config:ro
+    entrypoint: ["/bin/sh", "/config/initialiser.sh"]
+    restart: "no"
 
   kafka:
     image: apache/kafka:latest
@@ -117,3 +149,4 @@ volumes:
   airflow-home:
   postgres-data:
   grafana-data:
+  ollama-data:

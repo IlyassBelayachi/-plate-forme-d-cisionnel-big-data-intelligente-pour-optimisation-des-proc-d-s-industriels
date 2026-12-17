@@ -1,0 +1,51 @@
+# Lance toute la plateforme et l'agent Projet 37 en une commande :  .\demarrer.ps1
+# Option GPU NVIDIA pour Ollama :  .\demarrer.ps1 -Gpu
+param([switch]$Gpu)
+$ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
+
+docker info *> $null
+if ($LASTEXITCODE -ne 0) { throw "Docker Desktop n'est pas démarré." }
+
+$csv = "data\raw\continuous_factory_process.csv"
+if (-not (Test-Path $csv)) {
+    throw "Fichier manquant : $csv. Le télécharger depuis https://www.kaggle.com/datasets/supergus/multistage-continuousflow-manufacturing-process"
+}
+
+if (-not (Test-Path .env)) {
+    @("POSTGRES_PASSWORD=$([Guid]::NewGuid().ToString('N'))",
+      "GRAFANA_PASSWORD=$([Guid]::NewGuid().ToString('N'))") | Set-Content -Encoding ascii .env
+    Write-Host ".env créé avec des mots de passe aléatoires."
+}
+
+$fichiers = @("-f", "docker-compose.yml")
+if ($Gpu) { $fichiers += @("-f", "docker-compose.gpu.yml") }
+
+Write-Host "1/5 Construction de l'image Spark..."
+docker compose @fichiers build spark
+Write-Host "2/5 Démarrage des services..."
+docker compose @fichiers up -d
+if ($LASTEXITCODE -ne 0) { throw "docker compose up a échoué." }
+
+Write-Host "3/5 Téléchargement et configuration du modèle Ollama (long la première fois)..."
+$code = docker wait ollama-init
+if ($code -ne "0") { docker compose logs ollama-init; throw "ollama-init a échoué." }
+
+Write-Host "4/5 Topic Kafka et rejeu du flux..."
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9093 --create --if-not-exists --topic process_events --partitions 1
+docker compose exec spark python src/generator/replay_to_kafka.py --rate 500
+
+Write-Host "5/5 Déclenchement du DAG Airflow..."
+for ($i = 0; $i -lt 30; $i++) {
+    docker compose exec airflow airflow dags list *> $null
+    if ($LASTEXITCODE -eq 0) { break }
+    Start-Sleep -Seconds 10
+}
+docker compose exec airflow airflow dags unpause pipeline_process_industriel
+docker compose exec airflow airflow dags trigger pipeline_process_industriel
+
+Write-Host ""
+Write-Host "Plateforme lancée. Suivre le DAG : http://localhost:8080 (sept tâches vertes)."
+Write-Host "MLflow http://localhost:5000 | Metabase http://localhost:3000 | Grafana http://localhost:3001"
+Write-Host "Agent, une fois le DAG terminé :"
+Write-Host '  docker compose exec spark python src/serving/agent_procede.py --session demo --question "Explique la dérive du 6 mars 2019 à 14 h 03."'
