@@ -8,3 +8,6 @@ mlruns/
 __pycache__/
 *.pyc
 .venv/
+coverage.xml
+.coverage
+.pytest_cache/

@@ -1,0 +1,8 @@
+data/
+lake/
+lakehouse/
+mlflow/
+mlruns/
+.env
+.git/
+**/__pycache__
