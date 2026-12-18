@@ -190,3 +190,50 @@ def test_regles_de_secours_si_le_llm_ne_choisit_aucun_outil():
                          lambda n, a: vus.append((n, a)) or etat_derive(n, a))
     assert vus == [("comparer_reglages", {"minute": "2019-03-06T14:04"})]
     assert "Variation" in tour[-1]["content"]
+
+
+@pytest.mark.parametrize("question", [
+    "Explique la dérive le 7 mars 2019 à 14 h 03.",
+    "Explique la dérive le 07/03/2019 à 14 h 03.",
+    "Explique la dérive le 2019-03-07 à 14 h 03.",
+])
+def test_date_explicite_conservee(question):
+    assert agent.extraire_minute(question) == "2019-03-07T14:03"
+    assert agent.choisir_outils(question) == [("consulter_etat", {"minute": "2019-03-07T14:03"})]
+    historique = [{"role": "user", "content": "État à 2019-03-06T14:03 ?"}]
+    llm = llm_scripte(
+        {"role": "assistant", "tool_calls": [appel("consulter_etat", {"minute": MINUTE})]},
+        {"role": "assistant", "content": "fin"},
+    )
+    tour = agent.traiter(question, historique, llm, etat_derive)
+    assert "Minute non donnée" in tour[-1]["content"]
+
+
+@pytest.mark.parametrize("secours", ["indisponible", "sans_outil"])
+def test_regles_retrouvent_la_minute_de_la_conversation(secours):
+    historique = [{"role": "user", "content": "État à 2019-03-06T14:03 ?"}]
+
+    def llm(_):
+        if secours == "indisponible":
+            raise URLError("connexion refusée")
+        return {"role": "assistant", "content": "sans outil"}
+
+    tour = agent.traiter("Pour cette même minute, compare les réglages.", historique, llm, etat_derive)
+    assert "Variation -2" in tour[-1]["content"]
+    assert MINUTE in tour[-1]["content"]
+
+
+@pytest.mark.parametrize("arguments", ["null", "[]", "false", "{"])
+def test_arguments_llm_invalides_rendus_sans_exception(arguments):
+    outil = appel("consulter_reevaluation", {})
+    outil["function"]["arguments"] = arguments
+    llm = llm_scripte(
+        {"role": "assistant", "tool_calls": [outil]},
+        {"role": "assistant", "content": "fin"},
+    )
+
+    def executer(*_):
+        raise AssertionError("Des arguments invalides ne doivent pas atteindre l’outil")
+
+    tour = agent.traiter("Consulte MLflow.", [], llm, executer)
+    assert "Arguments JSON invalides" in tour[-1]["content"] or "objet JSON" in tour[-1]["content"]

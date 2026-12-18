@@ -183,6 +183,9 @@ def traiter(question, historique, llm, executer=executer_outil, journal=None):
         extraire_minute(m["content"]) for m in [*historique, tour[0]]
         if m.get("role") == "user" and isinstance(m.get("content"), str)
     } - {None}
+    minute_courante = extraire_minute(question)
+    if minute_courante:
+        minutes_donnees = {minute_courante}
     appels_effectues = 0
     faits = {}
     while appels_effectues <= MAX_APPELS:
@@ -190,12 +193,12 @@ def traiter(question, historique, llm, executer=executer_outil, journal=None):
             message = llm(messages + tour)
         except (URLError, TimeoutError, OSError, KeyError, ValueError) as erreur:
             journal.ecrire("llm_indisponible", erreur=str(erreur))
-            return [tour[0], {"role": "assistant", "content": mode_degrade(question, executer, journal)}]
+            return [tour[0], {"role": "assistant", "content": mode_degrade(question, executer, journal, historique)}]
         tour.append(message)
         appels = message.get("tool_calls") or []
         if not appels and appels_effectues == 0:
             # Le LLM a répondu sans outil : les règles du mode dégradé prennent le relais.
-            for nom, arguments in choisir_outils(question):
+            for nom, arguments in choisir_outils(question, historique):
                 resultat = executer_protege(executer, nom, arguments)
                 journal.ecrire("appel_outil", outil=nom, arguments=arguments, mode="secours_regles",
                                statut="erreur" if "erreur" in resultat else "ok")
@@ -216,14 +219,18 @@ def traiter(question, historique, llm, executer=executer_outil, journal=None):
             debut = time.perf_counter()
             try:
                 valeurs = json.loads(arguments)
-            except ValueError as erreur:
-                valeurs, resultat = None, {"erreur": f"Arguments JSON invalides : {erreur}"}
-            minute = valeurs.get("minute") if isinstance(valeurs, dict) else None
-            if isinstance(minute, str) and minute[:16] not in minutes_donnees:
-                resultat = {"erreur": "Minute non donnée par l’utilisateur : lui demander la minute à consulter."}
-                journal.ecrire("argument_refuse", outil=fonction["name"], arguments=arguments)
-            elif valeurs is not None:
-                resultat = executer_protege(executer, fonction["name"], valeurs)
+            except (ValueError, TypeError) as erreur:
+                resultat = {"erreur": f"Arguments JSON invalides : {erreur}"}
+            else:
+                if not isinstance(valeurs, dict):
+                    resultat = {"erreur": "Les arguments doivent être un objet JSON."}
+                else:
+                    minute = valeurs.get("minute")
+                    if isinstance(minute, str) and minute[:16] not in minutes_donnees:
+                        resultat = {"erreur": "Minute non donnée par l’utilisateur : lui demander la minute à consulter."}
+                        journal.ecrire("argument_refuse", outil=fonction["name"], arguments=arguments)
+                    else:
+                        resultat = executer_protege(executer, fonction["name"], valeurs)
             journal.ecrire(
                 "appel_outil", outil=fonction["name"], arguments=arguments,
                 statut="erreur" if "erreur" in resultat else resultat.get("action_operateur", resultat.get("decision", "ok")),
@@ -247,6 +254,12 @@ def executer_protege(executer, nom, arguments):
 
 MINUTE_ISO = re.compile(r"(\d{4}-\d{2}-\d{2})[T ](\d{1,2}):(\d{2})")
 MINUTE_TEXTE = re.compile(r"\b(\d{1,2})\s*(?:h|:)\s*(\d{2})\b")
+MOIS = ("janvier", "février", "mars", "avril", "mai", "juin",
+        "juillet", "août", "septembre", "octobre", "novembre", "décembre")
+DATE_TEXTE = re.compile(r"\b(\d{1,2})(?:er)?\s+(" + "|".join(MOIS) + r")\s+(\d{4})\b", re.IGNORECASE)
+DATE_NUMERIQUE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
+DATE_ISO = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+REFERENCE_MINUTE = re.compile(r"\b(?:cette|la\s+m[eê]me)\s+(?:m[eê]me\s+)?(?:minute|heure)\b", re.IGNORECASE)
 
 
 def extraire_minute(question):
@@ -258,14 +271,32 @@ def extraire_minute(question):
     trouve = MINUTE_TEXTE.search(question)
     if trouve:
         heure, minute = trouve.groups()
-        return f"{DATE_RUN}T{int(heure):02d}:{minute}"
+        jour = DATE_RUN
+        date_texte = DATE_TEXTE.search(question)
+        date_num = DATE_NUMERIQUE.search(question)
+        date_iso = DATE_ISO.search(question)
+        if date_texte:
+            quantieme, mois, annee = date_texte.groups()
+            jour = f"{annee}-{MOIS.index(mois.lower()) + 1:02d}-{int(quantieme):02d}"
+        elif date_num:
+            quantieme, mois, annee = date_num.groups()
+            jour = f"{annee}-{int(mois):02d}-{int(quantieme):02d}"
+        elif date_iso:
+            jour = date_iso.group()
+        return f"{jour}T{int(heure):02d}:{minute}"
     return None
 
 
-def choisir_outils(question):
+def choisir_outils(question, historique=()):
     """Règles du mode dégradé, sans LLM. Servent aussi de référence dans l’évaluation."""
     texte = question.lower()
     minute = extraire_minute(question)
+    if minute is None and REFERENCE_MINUTE.search(question):
+        for message in reversed(historique):
+            if message.get("role") == "user":
+                minute = extraire_minute(message["content"])
+                if minute is not None:
+                    break
     appels = []
     if minute:
         nom = "comparer_reglages" if re.search(r"r[ée]glage|sc[ée]nario|compar|recommand", texte) else "consulter_etat"
@@ -277,10 +308,10 @@ def choisir_outils(question):
     return appels
 
 
-def mode_degrade(question, executer=executer_outil, journal=None):
+def mode_degrade(question, executer=executer_outil, journal=None, historique=()):
     journal = journal or Journal(None)
     faits = []
-    for nom, arguments in choisir_outils(question):
+    for nom, arguments in choisir_outils(question, historique):
         try:
             resultat = executer(nom, arguments)
         except (ValueError, TypeError, OSError) as erreur:
