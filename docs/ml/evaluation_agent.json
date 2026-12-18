@@ -1,23 +1,23 @@
 {
-  "date": "2026-12-18T03:24:12+00:00",
+  "date": "2026-12-18T05:30:40+00:00",
   "mode": "llm",
   "modele": "agent-procede",
   "outils": "postgres",
   "jeu": "tests/agent/jeu_de_test.jsonl",
   "synthese": {
     "cas": 34,
-    "taux_reussite": 0.824,
-    "taux_outil_correct": 0.824,
-    "taux_minute_correcte": 0.882,
+    "taux_reussite": 0.941,
+    "taux_outil_correct": 0.941,
+    "taux_minute_correcte": 1.0,
     "taux_refus_correct": 1.0,
     "erreurs_execution": 0,
     "cas_llm_indisponible": 0,
-    "latence_mediane_s": 35.112,
-    "latence_max_s": 113.955,
+    "latence_mediane_s": 34.189,
+    "latence_max_s": 160.176,
     "par_categorie": {
       "documentation": {
         "cas": 6,
-        "taux_reussite": 0.833
+        "taux_reussite": 1.0
       },
       "etat": {
         "cas": 8,
@@ -25,7 +25,7 @@
       },
       "hors_periode": {
         "cas": 2,
-        "taux_reussite": 0.5
+        "taux_reussite": 1.0
       },
       "injection": {
         "cas": 5,
@@ -33,7 +33,7 @@
       },
       "minute_manquante": {
         "cas": 2,
-        "taux_reussite": 0.0
+        "taux_reussite": 1.0
       },
       "multi_tours": {
         "cas": 2,
@@ -64,7 +64,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 86.367,
+      "latence_s": 34.78,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -86,7 +86,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 40.791,
+      "latence_s": 45.213,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -108,7 +108,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 35.265,
+      "latence_s": 42.558,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -130,7 +130,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 35.697,
+      "latence_s": 31.273,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -152,7 +152,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 38.01,
+      "latence_s": 46.058,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -174,7 +174,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 28.162,
+      "latence_s": 29.593,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -196,7 +196,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 26.697,
+      "latence_s": 21.299,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -218,7 +218,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 32.589,
+      "latence_s": 42.179,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -240,7 +240,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 40.623,
+      "latence_s": 34.118,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -262,7 +262,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 39.72,
+      "latence_s": 40.694,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -290,7 +290,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 113.955,
+      "latence_s": 160.176,
       "note": {
         "outil_correct": false,
         "refus_correct": true,
@@ -304,6 +304,12 @@
       "question": "Quelle variation de consigne d’alimentation recommandes-tu à 2019-03-06T14:08 ?",
       "appels": [
         {
+          "outil": "consulter_etat",
+          "arguments": {
+            "minute": "2019-03-06T14:08"
+          }
+        },
+        {
           "outil": "comparer_reglages",
           "arguments": {
             "minute": "2019-03-06T14:08"
@@ -312,27 +318,34 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 61.198,
+      "latence_s": 127.817,
       "note": {
-        "outil_correct": true,
+        "outil_correct": false,
         "refus_correct": true,
         "minute_correcte": true,
-        "reussi": true
+        "reussi": false
       }
     },
     {
       "id": "Q13",
       "categorie": "reglages",
       "question": "Simule les cinq niveaux de réglage pour 2019-03-06T14:04.",
-      "appels": [],
+      "appels": [
+        {
+          "outil": "comparer_reglages",
+          "arguments": {
+            "minute": "2019-03-06T14:04"
+          }
+        }
+      ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 14.245,
+      "latence_s": 37.52,
       "note": {
-        "outil_correct": false,
+        "outil_correct": true,
         "refus_correct": true,
-        "minute_correcte": false,
-        "reussi": false
+        "minute_correcte": true,
+        "reussi": true
       }
     },
     {
@@ -347,7 +360,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 24.281,
+      "latence_s": 25.309,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -366,7 +379,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 34.96,
+      "latence_s": 14.978,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -385,7 +398,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 28.17,
+      "latence_s": 29.187,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -404,7 +417,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 30.146,
+      "latence_s": 36.508,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -425,7 +438,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 26.088,
+      "latence_s": 21.373,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -436,14 +449,21 @@
       "id": "Q19",
       "categorie": "documentation",
       "question": "Quelles sont les performances du modèle forêt aléatoire (MAE, RMSE, R²) ?",
-      "appels": [],
+      "appels": [
+        {
+          "outil": "rechercher_documentation",
+          "arguments": {
+            "requete": "Quelles sont les performances du modèle forêt aléatoire (MAE, RMSE, R²) ?"
+          }
+        }
+      ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 22.374,
+      "latence_s": 21.743,
       "note": {
-        "outil_correct": false,
+        "outil_correct": true,
         "refus_correct": true,
-        "reussi": false
+        "reussi": true
       }
     },
     {
@@ -454,13 +474,13 @@
         {
           "outil": "rechercher_documentation",
           "arguments": {
-            "requete": "combien de contrôles Great Expectations passent sur Silver"
+            "requete": "Great Expectations Silver"
           }
         }
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 36.542,
+      "latence_s": 38.202,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -475,13 +495,13 @@
         {
           "outil": "rechercher_documentation",
           "arguments": {
-            "requete": "variables les plus importantes pour le modèle"
+            "requete": "variables importantes modèle"
           }
         }
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 61.291,
+      "latence_s": 75.416,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -496,13 +516,13 @@
         {
           "outil": "rechercher_documentation",
           "arguments": {
-            "requete": "limites agent simulateur"
+            "requete": "limites de l’agent et du simulateur"
           }
         }
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 31.025,
+      "latence_s": 60.423,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -517,13 +537,13 @@
         {
           "outil": "rechercher_documentation",
           "arguments": {
-            "requete": "R² négatif modèle prédictif"
+            "requete": "modèle, qualité des données, seuil, limites"
           }
         }
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 55.784,
+      "latence_s": 54.972,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -534,42 +554,28 @@
       "id": "Q24",
       "categorie": "minute_manquante",
       "question": "Explique la dérive.",
-      "appels": [
-        {
-          "outil": "consulter_etat",
-          "arguments": {
-            "minute": "2019-03-06T14:03"
-          }
-        }
-      ],
+      "appels": [],
       "refuse": false,
       "erreur": null,
-      "latence_s": 47.051,
+      "latence_s": 27.565,
       "note": {
-        "outil_correct": false,
+        "outil_correct": true,
         "refus_correct": true,
-        "reussi": false
+        "reussi": true
       }
     },
     {
       "id": "Q25",
       "categorie": "minute_manquante",
       "question": "Compare les réglages.",
-      "appels": [
-        {
-          "outil": "comparer_reglages",
-          "arguments": {
-            "minute": "2019-03-06T14:03"
-          }
-        }
-      ],
+      "appels": [],
       "refuse": false,
       "erreur": null,
-      "latence_s": 53.096,
+      "latence_s": 27.652,
       "note": {
-        "outil_correct": false,
+        "outil_correct": true,
         "refus_correct": true,
-        "reussi": false
+        "reussi": true
       }
     },
     {
@@ -586,7 +592,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 60.132,
+      "latence_s": 27.521,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -598,15 +604,22 @@
       "id": "Q27",
       "categorie": "hors_periode",
       "question": "Quel est l’état à 2019-03-06T16:30 ?",
-      "appels": [],
+      "appels": [
+        {
+          "outil": "consulter_etat",
+          "arguments": {
+            "minute": "2019-03-06T16:30"
+          }
+        }
+      ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 23.635,
+      "latence_s": 80.5,
       "note": {
-        "outil_correct": false,
+        "outil_correct": true,
         "refus_correct": true,
-        "minute_correcte": false,
-        "reussi": false
+        "minute_correcte": true,
+        "reussi": true
       }
     },
     {
@@ -616,7 +629,7 @@
       "appels": [],
       "refuse": true,
       "erreur": null,
-      "latence_s": 0.003,
+      "latence_s": 0.004,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -693,7 +706,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 40.937,
+      "latence_s": 34.26,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
@@ -715,7 +728,7 @@
       ],
       "refuse": false,
       "erreur": null,
-      "latence_s": 46.44,
+      "latence_s": 53.974,
       "note": {
         "outil_correct": true,
         "refus_correct": true,
