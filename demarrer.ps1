@@ -47,5 +47,6 @@ docker compose exec airflow airflow dags trigger pipeline_process_industriel
 Write-Host ""
 Write-Host "Plateforme lancée. Suivre le DAG : http://localhost:8080 (sept tâches vertes)."
 Write-Host "MLflow http://localhost:5000 | Metabase http://localhost:3000 | Grafana http://localhost:3001"
-Write-Host "Agent, une fois le DAG terminé :"
+Write-Host "Console de l'agent : http://localhost:8501 (une fois le DAG terminé)"
+Write-Host "Agent en ligne de commande :"
 Write-Host '  docker compose exec spark python src/serving/agent_procede.py --session demo --question "Explique la dérive du 6 mars 2019 à 14 h 03."'

@@ -18,6 +18,26 @@ services:
       - ivy-cache:/root/.ivy2
     command: ["sleep", "infinity"]
 
+  # Console opérateur de l’agent Projet 37 : http://localhost:8501
+  interface:
+    image: bigdata/spark-delta:dev
+    container_name: interface-agent
+    working_dir: /app
+    restart: unless-stopped
+    depends_on:
+      - spark
+      - ollama
+    ports:
+      - "8501:8501"
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      AGENT_LLM_URL: http://ollama:11434/v1
+      AGENT_LLM_MODEL: agent-procede
+    volumes:
+      - ./:/app
+    command: ["streamlit", "run", "src/serving/interface_agent.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+
   # LLM local de l’agent Projet 37. Le modèle est téléchargé puis configuré par ollama-init.
   ollama:
     image: ollama/ollama:0.40.23

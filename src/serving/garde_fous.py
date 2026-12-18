@@ -104,3 +104,31 @@ def lister_recommandations(connexion):
     return connexion.execute(
         "SELECT id, session, minute, statut, operateur, cree_le, decide_le FROM recommandations ORDER BY id"
     ).fetchall()
+
+
+def recommandations_detaillees(connexion, limite=20):
+    """Recommandations avec leur proposition, les plus récentes d’abord."""
+    creer_table_recommandations(connexion)
+    lignes = connexion.execute(
+        "SELECT id, minute, proposition, statut, operateur, decide_le FROM recommandations ORDER BY id DESC LIMIT ?",
+        (limite,),
+    ).fetchall()
+    return [
+        {"id": i, "minute": m, "proposition": json.loads(p), "statut": s, "operateur": o, "decide_le": d}
+        for i, m, p, s, o, d in lignes
+    ]
+
+
+def lire_journal(chemin, limite=12):
+    """Derniers événements du journal, les plus récents d’abord."""
+    if chemin is None or not chemin.exists():
+        return []
+    with chemin.open(encoding="utf-8") as fichier:
+        lignes = fichier.readlines()[-limite:]
+    evenements = []
+    for ligne in reversed(lignes):
+        try:
+            evenements.append(json.loads(ligne))
+        except ValueError:
+            continue
+    return evenements

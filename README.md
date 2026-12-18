@@ -63,6 +63,10 @@ Arrêter les services avec `docker compose stop` pour conserver les données Kaf
 
 L’agent répond à un opérateur sur l’état du procédé. Le LLM tourne dans le conteneur `ollama`. Le service `ollama-init` télécharge `qwen3:4b` puis crée le modèle `agent-procede` à partir de [`docker/ollama/Modelfile.base`](docker/ollama/Modelfile.base) et du [contexte métier](docker/ollama/contexte_procede.md) tiré de nos mesures.
 
+**Console opérateur :** [http://localhost:8501](http://localhost:8501). Elle montre l’écart à la consigne minute par minute (un clic sur une minute la fait examiner), la conversation avec l’agent, les propositions à accepter ou refuser, et le journal des actions.
+
+En ligne de commande :
+
 ```powershell
 docker compose exec spark python src/serving/agent_procede.py --session demo --question "Explique la dérive du 6 mars 2019 à 14 h 03."
 docker compose exec spark python src/serving/agent_procede.py --session demo --question "Compare les réglages pour cette minute."

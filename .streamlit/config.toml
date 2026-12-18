@@ -1,0 +1,15 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
+
+[server]
+headless = true
+
+[theme]
+base = "light"
+primaryColor = "#2E5E7E"
+backgroundColor = "#D8DBD8"
+secondaryBackgroundColor = "#EEF0EE"
+textColor = "#1F2629"
