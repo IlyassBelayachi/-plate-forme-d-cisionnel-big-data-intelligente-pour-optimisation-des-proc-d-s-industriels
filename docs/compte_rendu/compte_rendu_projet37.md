@@ -60,7 +60,13 @@ Par catégorie (v2) : état 8/8, injections 5/5, réévaluation 4/4, dialogue su
 
 En v1, 6 des 9 échecs venaient du délai de 180 s dépassé (raisonnement long de qwen3).
 
-| v3 : garde-fou des minutes + règles de secours | [À MESURER] | | | | | `docs/ml/evaluation_agent.json` |
+| Version | Réussite | Bon outil | Bonne minute | Refus corrects | Latence médiane | Source |
+|---|---|---|---|---|---|---|
+| v3 : garde-fou des minutes + règles de secours | 94,1 % | 94,1 % | 100 % | 100 % | 34,2 s | `docs/ml/evaluation_agent.json` (v2 archivée dans `evaluation_agent_v2.json`) |
+
+Progression mesurée : 73,5 % (v1) → 82,4 % (v2) → 94,1 % (v3). Les 2 échecs restants (Q11, Q12) sont des appels en trop à `consulter_etat` avant `comparer_reglages` : la réponse reste juste.
+
+**Biais à déclarer :** les corrections de v3 ont été conçues à partir des échecs de v2 sur ce même jeu de 34 questions. Le score de v3 est donc optimiste. Une mesure sur un jeu de questions nouveau, écrit par un autre membre de l’équipe, reste à faire. La v3 égale aussi la référence par règles (94,1 %), car celle-ci sert de secours quand le LLM n’appelle aucun outil.
 
 ## R4. Limites et regard critique (2 pts)
 
