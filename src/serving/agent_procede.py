@@ -42,6 +42,10 @@ INSTRUCTIONS = (
 CONTEXTE = RACINE / "docker" / "ollama" / "contexte_procede.md"
 if CONTEXTE.exists():
     INSTRUCTIONS += "\n\n" + CONTEXTE.read_text(encoding="utf-8")
+# qwen3 raisonne longuement avant de répondre (balises <think>) : « /no_think » le désactive.
+if os.environ.get("AGENT_SANS_REFLEXION", "1") == "1":
+    INSTRUCTIONS += "\n/no_think"
+DELAI_LLM = int(os.environ.get("AGENT_LLM_TIMEOUT", "300"))
 JOURNAL_DEFAUT = RACINE / "data" / "agent" / "journal.jsonl"
 DATE_RUN = "2019-03-06"
 FENETRE_MEMOIRE = 6
@@ -108,7 +112,7 @@ def appeler_llm(messages, url, modele, cle):
     if cle:
         entetes["Authorization"] = f"Bearer {cle}"
     requete = Request(url.rstrip("/") + "/chat/completions", data=corps, headers=entetes)
-    with urlopen(requete, timeout=180) as reponse:
+    with urlopen(requete, timeout=DELAI_LLM) as reponse:
         message = json.load(reponse)["choices"][0]["message"]
     return {cle: message[cle] for cle in ("role", "content", "tool_calls") if cle in message}
 
