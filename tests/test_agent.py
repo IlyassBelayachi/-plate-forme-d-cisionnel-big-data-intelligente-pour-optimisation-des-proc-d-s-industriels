@@ -160,3 +160,33 @@ def test_cli_validation_operateur(tmp_path, monkeypatch, capsys):
     agent.main()
     assert "refusee par Ilyass" in capsys.readouterr().out
     assert '"evenement": "validation"' in journal.read_text(encoding="utf-8")
+
+
+def test_minute_inventee_par_le_llm_refusee():
+    vus = []
+    llm = llm_scripte(
+        {"role": "assistant", "tool_calls": [appel("consulter_etat", {"minute": MINUTE})]},
+        {"role": "assistant", "content": "fin"},
+    )
+    tour = agent.traiter("Explique la dérive.", [], llm, lambda n, a: vus.append(n) or etat_derive(n, a))
+    assert vus == []
+    assert "Minute non donnée" in tour[-1]["content"]
+
+
+def test_minute_reprise_d_un_tour_precedent_acceptee():
+    historique = [{"role": "user", "content": "Etat à 2019-03-06T14:03 ?"}, {"role": "assistant", "content": "ok"}]
+    llm = llm_scripte(
+        {"role": "assistant", "tool_calls": [appel("comparer_reglages", {"minute": MINUTE})]},
+        {"role": "assistant", "content": "fin"},
+    )
+    tour = agent.traiter("Pour cette même minute, compare les réglages.", historique, llm, etat_derive)
+    assert "Variation -2" in tour[-1]["content"]
+
+
+def test_regles_de_secours_si_le_llm_ne_choisit_aucun_outil():
+    vus = []
+    llm = llm_scripte({"role": "assistant", "content": "Réponse de mémoire, sans outil."})
+    tour = agent.traiter("Simule les niveaux de réglage pour 2019-03-06T14:04.", [], llm,
+                         lambda n, a: vus.append((n, a)) or etat_derive(n, a))
+    assert vus == [("comparer_reglages", {"minute": "2019-03-06T14:04"})]
+    assert "Variation" in tour[-1]["content"]

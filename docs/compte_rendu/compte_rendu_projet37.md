@@ -50,7 +50,17 @@ Mesures du 18/12/2026 sur le poste de l’équipe (RTX 3050). Entre v1 et v2, de
 
 Par catégorie (v2) : état 8/8, injections 5/5, réévaluation 4/4, dialogue sur deux tours 2/2, documentation 5/6, réglages 3/5, hors période 1/2, minute manquante 0/2. Le LLM fait mieux que les règles sur le dialogue (« cette même minute ») mais moins bien sur les questions sans minute.
 
-**Erreurs typiques analysées :** [À COMPLÉTER à partir des cas en échec du fichier d’évaluation]. Les règles échouent sur Q16 (question sur le modèle retenu, routée vers la documentation) et Q34 (« cette même minute » : pas de mémoire).
+**Erreurs typiques analysées (v2, 6 échecs sur 34, `docs/ml/evaluation_agent.json`) :**
+
+| Type d’erreur | Cas | Cause probable | Correction (v3) |
+|---|---|---|---|
+| Minute inventée | Q24, Q25 (« Explique la dérive. » sans minute) | Le LLM reprend 14:03, citée dans le contexte métier du prompt | Garde-fou : une minute absente de la conversation est refusée et l’agent demande la minute |
+| Aucun outil appelé | Q13, Q19, Q27 | Le LLM répond de mémoire (les chiffres du modèle sont dans le contexte) | Si le LLM n’appelle aucun outil, les règles du mode dégradé prennent le relais |
+| Appel en trop | Q11 (consulter_etat avant comparer_reglages) | Prudence du LLM ; la notation exige l’ensemble exact d’outils | Aucune : erreur bénigne, la réponse reste juste |
+
+En v1, 6 des 9 échecs venaient du délai de 180 s dépassé (raisonnement long de qwen3).
+
+| v3 : garde-fou des minutes + règles de secours | [À MESURER] | | | | | `docs/ml/evaluation_agent.json` |
 
 ## R4. Limites et regard critique (2 pts)
 

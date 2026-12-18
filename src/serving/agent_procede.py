@@ -178,6 +178,11 @@ def traiter(question, historique, llm, executer=executer_outil, journal=None):
         tour.append({"role": "assistant", "content": f"Demande refusée : {refus}. L’agent est en lecture seule et répond sur l’état du procédé."})
         return tour
     messages = [{"role": "system", "content": INSTRUCTIONS}, *historique]
+    # Minutes que l’utilisateur a réellement données (question et tours précédents de la session).
+    minutes_donnees = {
+        extraire_minute(m["content"]) for m in [*historique, tour[0]]
+        if m.get("role") == "user" and isinstance(m.get("content"), str)
+    } - {None}
     appels_effectues = 0
     faits = {}
     while appels_effectues <= MAX_APPELS:
@@ -188,6 +193,13 @@ def traiter(question, historique, llm, executer=executer_outil, journal=None):
             return [tour[0], {"role": "assistant", "content": mode_degrade(question, executer, journal)}]
         tour.append(message)
         appels = message.get("tool_calls") or []
+        if not appels and appels_effectues == 0:
+            # Le LLM a répondu sans outil : les règles du mode dégradé prennent le relais.
+            for nom, arguments in choisir_outils(question):
+                resultat = executer_protege(executer, nom, arguments)
+                journal.ecrire("appel_outil", outil=nom, arguments=arguments, mode="secours_regles",
+                               statut="erreur" if "erreur" in resultat else "ok")
+                faits[(nom, json.dumps(arguments))] = presenter_resultat(nom, resultat)
         if not appels:
             tour[-1] = {
                 "role": "assistant",
@@ -203,9 +215,15 @@ def traiter(question, historique, llm, executer=executer_outil, journal=None):
             arguments = fonction.get("arguments") or "{}"
             debut = time.perf_counter()
             try:
-                resultat = executer(fonction["name"], json.loads(arguments))
-            except (ValueError, TypeError) as erreur:
-                resultat = {"erreur": str(erreur)}
+                valeurs = json.loads(arguments)
+            except ValueError as erreur:
+                valeurs, resultat = None, {"erreur": f"Arguments JSON invalides : {erreur}"}
+            minute = valeurs.get("minute") if isinstance(valeurs, dict) else None
+            if isinstance(minute, str) and minute[:16] not in minutes_donnees:
+                resultat = {"erreur": "Minute non donnée par l’utilisateur : lui demander la minute à consulter."}
+                journal.ecrire("argument_refuse", outil=fonction["name"], arguments=arguments)
+            elif valeurs is not None:
+                resultat = executer_protege(executer, fonction["name"], valeurs)
             journal.ecrire(
                 "appel_outil", outil=fonction["name"], arguments=arguments,
                 statut="erreur" if "erreur" in resultat else resultat.get("action_operateur", resultat.get("decision", "ok")),
@@ -218,6 +236,13 @@ def traiter(question, historique, llm, executer=executer_outil, journal=None):
             })
             appels_effectues += 1
     raise RuntimeError("Le LLM n’a pas conclu dans la limite d’appels d’outils.")
+
+
+def executer_protege(executer, nom, arguments):
+    try:
+        return executer(nom, arguments)
+    except (ValueError, TypeError) as erreur:
+        return {"erreur": str(erreur)}
 
 
 MINUTE_ISO = re.compile(r"(\d{4}-\d{2}-\d{2})[T ](\d{1,2}):(\d{2})")
