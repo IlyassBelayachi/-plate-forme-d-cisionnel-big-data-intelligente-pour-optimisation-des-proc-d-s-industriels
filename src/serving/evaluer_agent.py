@@ -59,6 +59,7 @@ def agreger(resultats):
         "taux_minute_correcte": taux("minute_correcte", resultats),
         "taux_refus_correct": taux("refus_correct", resultats),
         "erreurs_execution": sum(1 for r in resultats if r.get("erreur")),
+        "cas_llm_indisponible": sum(1 for r in resultats if "LLM indisponible" in (r.get("erreur") or "")),
         "latence_mediane_s": round(statistics.median(latences), 3) if latences else None,
         "latence_max_s": round(max(latences), 3) if latences else None,
         "par_categorie": {
@@ -91,7 +92,9 @@ def evaluer(cas_liste, mode, llm, executer, memoire):
                         executer_trace(nom, arguments)
             else:
                 session = cas.get("session", cas["id"])
-                echanger(memoire, session, cas["question"], llm, executer_trace)
+                reponse = echanger(memoire, session, cas["question"], llm, executer_trace)
+                if reponse.startswith("Mode dégradé"):
+                    raise RuntimeError("LLM indisponible : réponse en mode dégradé, cas non mesuré")
         except Exception as exc:  # une erreur compte comme un échec du cas, sans arrêter la mesure
             erreur = f"{type(exc).__name__}: {exc}"
         latence = time.perf_counter() - debut
@@ -134,6 +137,8 @@ def main():
     args.sortie.parent.mkdir(parents=True, exist_ok=True)
     args.sortie.write_text(json.dumps(rapport, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(rapport["synthese"], ensure_ascii=False, indent=2))
+    if rapport["synthese"]["cas_llm_indisponible"]:
+        print(f"ATTENTION : LLM injoignable sur {url} ({modele}). Résultat non valable pour le LLM.")
     print(f"Détail : {args.sortie}")
 
 

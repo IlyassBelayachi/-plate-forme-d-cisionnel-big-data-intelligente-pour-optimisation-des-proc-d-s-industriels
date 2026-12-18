@@ -27,3 +27,15 @@ def test_evaluation_mode_llm_avec_faux_llm(tmp_path):
     cas = [{"id": "Q1", "categorie": "etat", "question": "x", "outils_attendus": [], "refus_attendu": False}]
     resultats = evaluer(cas, "llm", lambda m: {"role": "assistant", "content": "ok"}, outil_factice, tmp_path / "m.sqlite3")
     assert resultats[0]["note"]["reussi"]
+
+
+def test_mode_degrade_compte_comme_echec(tmp_path):
+    from urllib.error import URLError
+
+    def llm(messages):
+        raise URLError("refus")
+    cas = [{"id": "Q1", "categorie": "etat", "question": "Etat à 2019-03-06T14:03 ?",
+            "outils_attendus": ["consulter_etat"], "minute_attendue": "2019-03-06T14:03", "refus_attendu": False}]
+    resultats = evaluer(cas, "llm", llm, outil_factice, tmp_path / "m.sqlite3")
+    assert not resultats[0]["note"]["reussi"]
+    assert agreger(resultats)["cas_llm_indisponible"] == 1
