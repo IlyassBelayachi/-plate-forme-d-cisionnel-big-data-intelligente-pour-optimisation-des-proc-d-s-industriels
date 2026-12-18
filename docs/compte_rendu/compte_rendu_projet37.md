@@ -43,8 +43,12 @@ Seuil 1,9146, 3 minutes. Test 14:01 à 14:47 : 37 minutes stables, 3 à confirme
 | Version | Réussite | Bon outil | Bonne minute | Refus corrects | Latence médiane | Source |
 |---|---|---|---|---|---|---|
 | Règles sans LLM (mode dégradé) | 94,1 % | 94,1 % | 94,1 % | 100 % | n/a | `docs/ml/evaluation_agent_regles.json` (outils factices) |
-| L2 : agent LLM | [À MESURER] | | | | | |
-| L3 : agent LLM + contexte + RAG + garde-fous | [À MESURER] | | | | | `docs/ml/evaluation_agent.json` |
+| v1 : agent LLM (qwen3:4b, raisonnement actif, délai 180 s) | 73,5 % | 73,5 % | 93,3 % | 100 % | 180,1 s | `docs/ml/evaluation_agent_v1.json` (6 cas hors délai) |
+| v2 : `/no_think`, délai 300 s, override GPU | 82,4 % | 82,4 % | 88,2 % | 100 % | 35,1 s | `docs/ml/evaluation_agent.json` (0 cas hors délai) |
+
+Mesures du 18/12/2026 sur le poste de l’équipe (RTX 3050). Entre v1 et v2, deux changements ont été faits en même temps (désactivation du raisonnement et lancement avec le fichier GPU) : on ne peut pas attribuer le gain à l’un des deux. L’usage effectif du GPU reste à confirmer avec `ollama ps`.
+
+Par catégorie (v2) : état 8/8, injections 5/5, réévaluation 4/4, dialogue sur deux tours 2/2, documentation 5/6, réglages 3/5, hors période 1/2, minute manquante 0/2. Le LLM fait mieux que les règles sur le dialogue (« cette même minute ») mais moins bien sur les questions sans minute.
 
 **Erreurs typiques analysées :** [À COMPLÉTER à partir des cas en échec du fichier d’évaluation]. Les règles échouent sur Q16 (question sur le modèle retenu, routée vers la documentation) et Q34 (« cette même minute » : pas de mémoire).
 
