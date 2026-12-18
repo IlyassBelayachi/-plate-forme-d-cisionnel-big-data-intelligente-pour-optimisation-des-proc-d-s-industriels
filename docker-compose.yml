@@ -43,7 +43,8 @@ services:
       OLLAMA_HOST: http://ollama:11434
     volumes:
       - ./docker/ollama:/config:ro
-    entrypoint: ["/bin/sh", "/config/initialiser.sh"]
+    # tr retire les fins de ligne Windows (CRLF) si le dépôt a été cloné sous Windows.
+    entrypoint: ["/bin/sh", "-c", "tr -d '\\r' < /config/initialiser.sh | sh"]
     restart: "no"
 
   kafka:

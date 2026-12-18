@@ -1,4 +1,4 @@
-# Lance toute la plateforme et l'agent Projet 37 en une commande :  .\demarrer.ps1
+﻿# Lance toute la plateforme et l'agent Projet 37 en une commande :  .\demarrer.ps1
 # Option GPU NVIDIA pour Ollama :  .\demarrer.ps1 -Gpu
 param([switch]$Gpu)
 $ErrorActionPreference = "Stop"
