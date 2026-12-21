@@ -1,3 +1,5 @@
 # Les scripts lancés dans les conteneurs Linux doivent garder des fins de ligne LF, même sous Windows.
 *.sh text eol=lf
 docker/ollama/* text eol=lf
+# Jeux de test : même contenu, donc même empreinte, sous Windows et Linux.
+tests/agent/*.jsonl text eol=lf

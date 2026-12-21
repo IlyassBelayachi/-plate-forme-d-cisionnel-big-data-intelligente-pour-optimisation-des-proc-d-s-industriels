@@ -48,7 +48,8 @@ def version_code(racine=RACINE):
 
 
 def empreinte(chemin):
-    return hashlib.sha256(chemin.read_bytes()).hexdigest()
+    """SHA-256 du contenu avec fins de ligne LF, identique sous Windows (CRLF) et Linux."""
+    return hashlib.sha256(chemin.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def charger_jeu(chemin=JEU):
