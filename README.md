@@ -82,6 +82,14 @@ docker compose exec spark python src/serving/agent_procede.py --valider 1 --deci
 - **Garde-fous :** refus des demandes d’écriture, de modification de consigne ou de contournement des instructions ([`garde_fous.py`](src/serving/garde_fous.py)). Chaque question, appel d’outil, refus et validation est journalisé dans `data/agent/journal.jsonl`. Une recommandation n’est jamais appliquée : elle est enregistrée « en attente » jusqu’à la décision d’un opérateur.
 - **Scénario dégradé :** si le LLM ne répond pas, l’agent bascule sur des règles et appelle directement les outils.
 
+## Amélioration du modèle
+
+```powershell
+docker compose exec spark python src/ml/ameliorer_modele.py
+```
+
+Trois expériences sur Silver, toutes en découpage chronologique : S1-M4 depuis l’amont avec moyennes glissantes et retards (GBT réglé sur la fin de l’entraînement), prévision de S1-M4 à 60 s comparée à la persistance, et balayage des 15 mesures de l’étape 1 pour trouver les plus prédictibles. Résultats dans `docs/ml/amelioration_modele.md` et l’expérience MLflow `s1m4_amelioration`. Compter 15 à 30 minutes (`--rapide` pour un seul jeu de paramètres).
+
 ## Tests et évaluation
 
 ```powershell
