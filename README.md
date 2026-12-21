@@ -5,7 +5,7 @@ Le pipeline Lambda réunit un chargement CSV historique et un rejeu Kafka. Spark
 ```mermaid
 flowchart LR
   CSV --> Batch --> Bronze
-  CSV --> Rejeu --> Kafka --> Bronze
+  CSV --> Capteurs["Capteurs simulés (JSONL)"] --> Connect["Kafka Connect"] --> Kafka --> Bronze
   Bronze --> Silver --> Gold
   Silver --> Qualité
   Gold --> MLlib --> MLflow
@@ -33,7 +33,7 @@ Le script crée `.env`, construit l’image, démarre les services (dont Ollama)
 
 ## Reproduire le pipeline
 
-Prérequis : Docker Desktop avec WSL2 et PowerShell. Télécharger le [jeu historique de Supergus](https://www.kaggle.com/datasets/supergus/multistage-continuousflow-manufacturing-process) et placer `continuous_factory_process.csv` dans `data/raw/`. Le CSV est conservé localement. Les lignes 0 à 11 269 alimentent le batch, les suivantes sont rejouées dans Kafka avec `source=simulated_replay`.
+Prérequis : Docker Desktop avec WSL2 et PowerShell. Télécharger le [jeu historique de Supergus](https://www.kaggle.com/datasets/supergus/multistage-continuousflow-manufacturing-process) et placer `continuous_factory_process.csv` dans `data/raw/`. Le CSV est conservé localement. Les lignes 0 à 11 269 alimentent le batch, les suivantes simulent les capteurs : `simuler_capteurs.py` les ajoute une par une dans `data/flux/evenements.jsonl` avec `source=simulated_replay`, et le connecteur Kafka Connect `source-capteurs` (FileStreamSource, service `kafka-connect`) les publie dans le topic `process_events`.
 
 ```powershell
 if (-not (Test-Path .env)) {
@@ -46,8 +46,10 @@ docker compose build spark
 docker compose up -d
 docker compose ps
 docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9093 --create --if-not-exists --topic process_events --partitions 1
-docker compose exec spark python src/generator/replay_to_kafka.py --rate 500
+docker compose exec spark python src/generator/simuler_capteurs.py --rate 500 --attendre
 ```
+
+Vérifier le connecteur : `curl http://localhost:8083/connectors/source-capteurs/status` doit montrer le connecteur et sa tâche à l’état `RUNNING`. Ses offsets sont conservés dans le volume `kafka-connect-offsets`, donc un redémarrage ne republie pas les lignes déjà envoyées. Relancer le simulateur reprend après le dernier `event_seq` écrit. En secours, `src/generator/replay_to_kafka.py` publie directement dans Kafka sans passer par Connect.
 
 Déclencher `pipeline_process_industriel` depuis [Airflow](http://localhost:8080). Le mot de passe de l’utilisateur `admin` est disponible dans le conteneur avec `docker compose exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated`. Vérifier le succès des sept tâches. Sur l’historique fourni, les résultats vérifiés sont 11 270 lignes Bronze batch, 2 818 lignes Bronze flux, 14 088 lignes Silver, 14 contrôles réussis et 236 lignes dans `gold_kpi_minute`.
 

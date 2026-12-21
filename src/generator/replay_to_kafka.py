@@ -1,3 +1,4 @@
+"""Secours : publie le flux directement avec un producteur Python. La voie normale est Kafka Connect (simuler_capteurs.py)."""
 import argparse
 import csv
 import json

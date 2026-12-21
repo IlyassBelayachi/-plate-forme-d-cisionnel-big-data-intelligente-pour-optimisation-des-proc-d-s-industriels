@@ -31,9 +31,9 @@ Write-Host "3/5 Téléchargement et configuration du modèle Ollama (long la pre
 $code = docker wait ollama-init
 if ($code -ne "0") { docker compose logs ollama-init; throw "ollama-init a échoué." }
 
-Write-Host "4/5 Topic Kafka et rejeu du flux..."
+Write-Host "4/5 Topic Kafka et flux des capteurs via Kafka Connect..."
 docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9093 --create --if-not-exists --topic process_events --partitions 1
-docker compose exec spark python src/generator/replay_to_kafka.py --rate 500
+docker compose exec spark python src/generator/simuler_capteurs.py --rate 500 --attendre
 
 Write-Host "5/5 Déclenchement du DAG Airflow..."
 for ($i = 0; $i -lt 30; $i++) {
@@ -46,7 +46,7 @@ docker compose exec airflow airflow dags trigger pipeline_process_industriel
 
 Write-Host ""
 Write-Host "Plateforme lancée. Suivre le DAG : http://localhost:8080 (sept tâches vertes)."
-Write-Host "MLflow http://localhost:5000 | Metabase http://localhost:3000 | Grafana http://localhost:3001"
+Write-Host "MLflow http://localhost:5000 | Metabase http://localhost:3000 | Grafana http://localhost:3001 | Kafka Connect http://localhost:8083/connectors"
 Write-Host "Console de l'agent : http://localhost:8501 (une fois le DAG terminé)"
 Write-Host "Agent en ligne de commande :"
 Write-Host '  docker compose exec spark python src/serving/agent_procede.py --session demo --question "Explique la dérive du 6 mars 2019 à 14 h 03."'

@@ -13,8 +13,8 @@ docker compose $F build spark
 docker compose $F up -d
 [ "$(docker wait ollama-init)" = "0" ] || { docker compose logs ollama-init; exit 1; }
 docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9093 --create --if-not-exists --topic process_events --partitions 1
-docker compose exec spark python src/generator/replay_to_kafka.py --rate 500
+docker compose exec spark python src/generator/simuler_capteurs.py --rate 500 --attendre
 i=0; until docker compose exec airflow airflow dags list >/dev/null 2>&1 || [ $i -ge 30 ]; do i=$((i+1)); sleep 10; done
 docker compose exec airflow airflow dags unpause pipeline_process_industriel
 docker compose exec airflow airflow dags trigger pipeline_process_industriel
-echo "Plateforme lancée : Airflow http://localhost:8080, MLflow :5000, Metabase :3000, Grafana :3001"
+echo "Plateforme lancée : Airflow http://localhost:8080, MLflow :5000, Metabase :3000, Grafana :3001, Kafka Connect :8083"

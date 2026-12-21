@@ -68,7 +68,7 @@ services:
     restart: "no"
 
   kafka:
-    image: apache/kafka:latest
+    image: apache/kafka:4.3.1
     container_name: kafka
     restart: unless-stopped
     ports:
@@ -86,6 +86,23 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+
+  # Ingestion en flux par Kafka Connect : http://localhost:8083/connectors/source-capteurs/status
+  kafka-connect:
+    image: apache/kafka:4.3.1
+    container_name: kafka-connect
+    restart: unless-stopped
+    depends_on:
+      - kafka
+    ports:
+      - "8083:8083"
+    volumes:
+      - ./docker/kafka-connect:/etc/kafka-connect:ro
+      - ./data/flux:/flux:ro
+      - kafka-connect-offsets:/var/lib/kafka/data
+    command: ["/opt/kafka/bin/connect-standalone.sh",
+              "/etc/kafka-connect/worker.properties",
+              "/etc/kafka-connect/source-capteurs.properties"]
 
   airflow:
     image: bigdata/spark-delta:dev
@@ -171,3 +188,4 @@ volumes:
   postgres-data:
   grafana-data:
   ollama-data:
+  kafka-connect-offsets:

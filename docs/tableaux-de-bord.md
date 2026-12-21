@@ -46,11 +46,11 @@ SELECT table_name, nb_lignes FROM pipeline_layers ORDER BY couche, table_name;
 SELECT count(*) FILTER (WHERE reussie) AS reussies, count(*) AS total FROM quality_rules;
 ```
 
-Pour la démonstration du débit, lancer le moniteur depuis une fenêtre et un rejeu limité depuis une autre.
+Pour la démonstration du débit, lancer le moniteur depuis une fenêtre et le simulateur de capteurs depuis une autre. Kafka Connect publie les nouvelles lignes au fil de l’eau.
 
 ```powershell
 docker compose exec spark python src/serving/monitor_kafka.py --intervalle 2 --duree 50
-docker compose exec spark python src/generator/replay_to_kafka.py --rate 20 --max 600
+docker compose exec spark python src/generator/simuler_capteurs.py --rate 20 --max 600
 ```
 
 Pour la démo sur le dashboard historique, sélectionner le 6 mars 2019 à partir de 14 h 01, heure du procédé. Les relevés de débit Kafka utilisent l’heure de la démonstration.
