@@ -66,7 +66,14 @@ En v1, 6 des 9 échecs venaient du délai de 180 s dépassé (raisonnement long 
 
 Progression mesurée : 73,5 % (v1) → 82,4 % (v2) → 94,1 % (v3). Les 2 échecs restants (Q11, Q12) sont des appels en trop à `consulter_etat` avant `comparer_reglages` : la réponse reste juste.
 
-**Biais à déclarer :** les corrections de v3 ont été conçues à partir des échecs de v2 sur ce même jeu de 34 questions. Le score de v3 est donc optimiste. Une mesure sur un jeu de questions nouveau, écrit par un autre membre de l’équipe, reste à faire. La v3 égale aussi la référence par règles (94,1 %), car celle-ci sert de secours quand le LLM n’appelle aucun outil.
+**Biais et jeu indépendant :** les corrections de v3 ont été conçues à partir des échecs de v2 sur ce même jeu de 34 questions, dont le score est donc optimiste. Un second jeu de 30 questions nouvelles (`tests/agent/jeu_de_test_independant.jsonl`) a été écrit le 21/12/2026 après le gel du code (commit `877ed48`, qui inclut les corrections de dates de Hicham), et n’a jamais servi à régler l’agent. Chaque rapport enregistre le commit évalué et l’empreinte SHA-256 du jeu.
+
+| Version | Jeu de développement (34) | Jeu indépendant (30) | Source |
+|---|---|---|---|
+| Règles seules (mode dégradé, outils factices) | 94,1 % | 76,7 % | `docs/ml/evaluation_agent_independant_regles.json` |
+| Agent LLM, commit `877ed48` | 94,1 % (mesuré avant `877ed48`) | [À MESURER] | `docs/ml/evaluation_agent_independant.json` |
+
+La chute des règles de 94,1 % à 76,7 % mesure à elle seule l’optimisme du jeu de développement : des formulations nouvelles (« fais tourner le simulateur », « une baisse de la consigne ») ne sont pas reconnues. Le score de l’agent LLM sur le jeu indépendant est le chiffre à présenter comme résultat.
 
 ## R4. Limites et regard critique (2 pts)
 

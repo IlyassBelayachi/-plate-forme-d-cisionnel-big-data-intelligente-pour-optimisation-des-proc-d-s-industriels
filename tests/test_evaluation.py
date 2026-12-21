@@ -39,3 +39,24 @@ def test_mode_degrade_compte_comme_echec(tmp_path):
     resultats = evaluer(cas, "llm", llm, outil_factice, tmp_path / "m.sqlite3")
     assert not resultats[0]["note"]["reussi"]
     assert agreger(resultats)["cas_llm_indisponible"] == 1
+
+
+def test_jeu_independant_distinct_du_jeu_de_developpement():
+    from evaluer_agent import JEU_INDEPENDANT
+
+    developpement = charger_jeu(JEU)
+    independant = charger_jeu(JEU_INDEPENDANT)
+    assert len(independant) >= 30
+    assert len({c["id"] for c in independant}) == len(independant)
+    assert not {c["question"] for c in independant} & {c["question"] for c in developpement}
+    assert {c["categorie"] for c in independant} == {c["categorie"] for c in developpement}
+
+
+def test_rapport_trace_le_commit_et_l_empreinte(tmp_path):
+    from evaluer_agent import empreinte, version_code
+
+    (tmp_path / ".git" / "refs" / "heads").mkdir(parents=True)
+    (tmp_path / ".git" / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+    (tmp_path / ".git" / "refs" / "heads" / "main").write_text("abc123\n", encoding="utf-8")
+    assert version_code(tmp_path) == "abc123"
+    assert len(empreinte(JEU)) == 64
