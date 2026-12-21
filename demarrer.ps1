@@ -17,6 +17,10 @@ if (-not (Test-Path .env)) {
       "GRAFANA_PASSWORD=$([Guid]::NewGuid().ToString('N'))") | Set-Content -Encoding ascii .env
     Write-Host ".env créé avec des mots de passe aléatoires."
 }
+if (-not (Select-String -Path .env -Pattern "^POSTGRES_LECTEUR_PASSWORD=" -Quiet)) {
+    Add-Content -Encoding ascii .env "POSTGRES_LECTEUR_PASSWORD=$([Guid]::NewGuid().ToString('N'))"
+    Write-Host "Mot de passe du rôle lecteur_restitution ajouté à .env."
+}
 
 $fichiers = @("-f", "docker-compose.yml")
 if ($Gpu) { $fichiers += @("-f", "docker-compose.gpu.yml") }

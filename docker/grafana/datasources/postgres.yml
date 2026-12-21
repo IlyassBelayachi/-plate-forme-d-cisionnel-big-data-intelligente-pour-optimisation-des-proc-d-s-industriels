@@ -5,9 +5,9 @@ datasources:
     type: grafana-postgresql-datasource
     access: proxy
     url: postgres:5432
-    user: bigdata
+    user: lecteur_restitution
     jsonData:
       database: bigdata
       sslmode: disable
     secureJsonData:
-      password: $POSTGRES_PASSWORD
+      password: $POSTGRES_LECTEUR_PASSWORD

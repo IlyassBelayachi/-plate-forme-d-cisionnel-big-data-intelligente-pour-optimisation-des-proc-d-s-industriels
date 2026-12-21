@@ -4,9 +4,9 @@ Dans Metabase, ajouter PostgreSQL avec l’hôte `postgres`, le port `5432`, la 
 
 ## Metabase
 
-Le script `docker/metabase/provisionner.py` recrée les six cartes et les réunit dans **Pilotage du procédé industriel**. Une fois le pipeline et Metabase lancés, renseigner dans l’environnement du terminal `METABASE_ADMIN_EMAIL`, `METABASE_ADMIN_PASSWORD` et `POSTGRES_PASSWORD`, puis lancer `python docker/metabase/provisionner.py`. Au premier lancement, le script peut initialiser un compte administratif local avec ces identifiants. Les lancements suivants réutilisent les cartes déjà associées à la source métier.
+Le script `docker/metabase/provisionner.py` recrée les huit cartes et les réunit dans **Pilotage du procédé industriel**. Une fois le pipeline et Metabase lancés, renseigner dans l’environnement du terminal `METABASE_ADMIN_EMAIL`, `METABASE_ADMIN_PASSWORD` et `POSTGRES_LECTEUR_PASSWORD` (valeur de `.env`), puis lancer `python docker/metabase/provisionner.py`. Au premier lancement, le script peut initialiser un compte administratif local avec ces identifiants. Les lancements suivants réutilisent les cartes déjà associées à la source métier.
 
-Créer une carte par requête. Utiliser une série temporelle pour les trois premières, des barres par segment pour la quatrième, un tableau pour le modèle et un indicateur pour la qualité.
+Créer une carte par requête. Utiliser une série temporelle pour les trois premières, des barres par segment pour la quatrième, un tableau pour le modèle, un indicateur pour la qualité, puis un tableau pour la réconciliation Lambda et un pour le catalogue. Metabase se connecte avec le rôle `lecteur_restitution`, qui ne peut que lire. Une source « Procédé industriel » déjà créée avec `bigdata` est conservée : la supprimer dans Metabase avant de relancer le script pour passer au rôle lecteur.
 
 ```sql
 SELECT minute, cible_moy FROM gold_kpi_minute ORDER BY minute;
@@ -16,6 +16,10 @@ SELECT material_segment, cible_moy, cible_ecart_type
 FROM gold_cube_segments WHERE libelle LIKE '%toutes consignes' ORDER BY material_segment;
 SELECT run_name, mae, rmse, r2 FROM model_runs ORDER BY mae;
 SELECT count(*) FILTER (WHERE reussie) AS reussies, count(*) AS total FROM quality_rules;
+SELECT chemin, nb_lignes, event_seq_min, event_seq_max, event_seq_manquants, debut, fin, nb_minutes
+FROM gold_reconciliation_lambda ORDER BY CASE chemin WHEN 'batch' THEN 1 WHEN 'flux' THEN 2 ELSE 3 END;
+SELECT couche, table_name, description, proprietaire, sensibilite, conservation, nb_lignes
+FROM catalogue_donnees ORDER BY couche, table_name;
 ```
 
 ## Grafana
@@ -44,6 +48,10 @@ ORDER BY ts;
 
 SELECT table_name, nb_lignes FROM pipeline_layers ORDER BY couche, table_name;
 SELECT count(*) FILTER (WHERE reussie) AS reussies, count(*) AS total FROM quality_rules;
+SELECT chemin, nb_lignes, event_seq_min, event_seq_max, event_seq_manquants, debut, fin, nb_minutes
+FROM gold_reconciliation_lambda ORDER BY CASE chemin WHEN 'batch' THEN 1 WHEN 'flux' THEN 2 ELSE 3 END;
+SELECT couche, table_name, description, proprietaire, sensibilite, conservation, nb_lignes
+FROM catalogue_donnees ORDER BY couche, table_name;
 ```
 
 Pour la démonstration du débit, lancer le moniteur depuis une fenêtre et le simulateur de capteurs depuis une autre. Kafka Connect publie les nouvelles lignes au fil de l’eau.

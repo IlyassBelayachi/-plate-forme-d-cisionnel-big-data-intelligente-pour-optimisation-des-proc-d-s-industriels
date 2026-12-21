@@ -7,6 +7,7 @@ CSV=data/raw/continuous_factory_process.csv
 if [ ! -f .env ]; then
   printf 'POSTGRES_PASSWORD=%s\nGRAFANA_PASSWORD=%s\n' "$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')" "$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')" > .env
 fi
+grep -q '^POSTGRES_LECTEUR_PASSWORD=' .env || printf 'POSTGRES_LECTEUR_PASSWORD=%s\n' "$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')" >> .env
 F="-f docker-compose.yml"
 [ "${GPU:-0}" = "1" ] && F="$F -f docker-compose.gpu.yml"
 docker compose $F build spark

@@ -11,6 +11,7 @@ services:
       GIT_PYTHON_REFRESH: quiet
       POSTGRES_HOST: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_LECTEUR_PASSWORD: ${POSTGRES_LECTEUR_PASSWORD:-${POSTGRES_PASSWORD}}
       AGENT_LLM_URL: http://ollama:11434/v1
       AGENT_LLM_MODEL: agent-procede
     volumes:
@@ -119,6 +120,7 @@ services:
       GIT_PYTHON_REFRESH: quiet
       POSTGRES_HOST: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_LECTEUR_PASSWORD: ${POSTGRES_LECTEUR_PASSWORD:-${POSTGRES_PASSWORD}}
     volumes:
       - ./:/app
       - ivy-cache:/root/.ivy2
@@ -176,6 +178,7 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_LECTEUR_PASSWORD: ${POSTGRES_LECTEUR_PASSWORD:-${POSTGRES_PASSWORD}}
     volumes:
       - grafana-data:/var/lib/grafana
       - ./docker/grafana/datasources:/etc/grafana/provisioning/datasources:ro
