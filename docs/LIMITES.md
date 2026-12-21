@@ -1,6 +1,6 @@
 # Limites connues (classées par priorité)
 
-1. **Le modèle ne justifie aucun réglage réel.** Forêt aléatoire sur S1-M4 : MAE 0,212, RMSE 1,155, R² -0,003 sur le test temporel. Elle ne fait pas mieux qu’une constante et suit surtout le niveau récent (référence « niveau récent » : MAE 0,246).
+1. **Le modèle ne justifie aucun réglage réel.** Forêt aléatoire sur S1-M4 : MAE 0,212, RMSE 1,155, R² -0,003 sur le test temporel. Elle ne fait pas mieux qu’une constante et suit surtout le niveau récent (référence « niveau récent » : MAE 0,246). Les essais du 21/12 ([amelioration_modele.md](ml/amelioration_modele.md)) ne changent pas ce constat : variables temporelles, GBT réglé, prévision à 60 s et 11 autres cibles de l’étape 1 restent tous à un R² négatif sur le test chronologique.
 2. **Un seul run de 3 h 55** (14 088 lignes, 6 mars 2019). Les données montrent des associations dans le temps, pas l’effet causal d’un réglage. Aucune expérimentation n’est disponible.
 3. **Le simulateur de réglages est pédagogique.** Son gain (0,75 par pas) est fixé à la main : l’« amélioration simulée » est vraie par construction.
 4. **Flux simulé.** Les lignes 11 270 et suivantes viennent du même CSV : un simulateur les écrit dans un fichier que Kafka Connect (FileStreamSource) publie dans Kafka. La chaîne d’ingestion est réelle, la source ne l’est pas. Avec un vrai automate, on remplacerait le connecteur fichier par un connecteur MQTT, OPC UA ou Debezium sur la base de l’atelier.
