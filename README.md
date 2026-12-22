@@ -31,6 +31,8 @@ Prérequis : Docker Desktop (WSL2) et le fichier `data/raw/continuous_factory_pr
 
 Le script crée `.env`, construit l’image, démarre les services (dont Ollama), télécharge et configure le modèle de l’agent, rejoue le flux Kafka puis déclenche le DAG Airflow. La première exécution télécharge environ 2,5 Go pour le modèle.
 
+Avant une démonstration du flux en direct, `.\reinitialiser_flux.ps1` (ou `./reinitialiser_flux.sh`) remet à zéro le topic, les offsets de Kafka Connect, `data/flux/evenements.jsonl`, `bronze_stream` et son checkpoint. Les commandes de la démo sont dans [docs/tableaux-de-bord.md](docs/tableaux-de-bord.md).
+
 ## Reproduire le pipeline
 
 Prérequis : Docker Desktop avec WSL2 et PowerShell. Télécharger le [jeu historique de Supergus](https://www.kaggle.com/datasets/supergus/multistage-continuousflow-manufacturing-process) et placer `continuous_factory_process.csv` dans `data/raw/`. Le CSV est conservé localement. Les lignes 0 à 11 269 alimentent le batch, les suivantes simulent les capteurs : `simuler_capteurs.py` les ajoute une par une dans `data/flux/evenements.jsonl` avec `source=simulated_replay`, et le connecteur Kafka Connect `source-capteurs` (FileStreamSource, service `kafka-connect`) les publie dans le topic `process_events`.

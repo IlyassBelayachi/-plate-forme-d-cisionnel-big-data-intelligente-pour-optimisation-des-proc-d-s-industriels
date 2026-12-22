@@ -54,11 +54,16 @@ SELECT couche, table_name, description, proprietaire, sensibilite, conservation,
 FROM catalogue_donnees ORDER BY couche, table_name;
 ```
 
-Pour la démonstration du débit, lancer le moniteur depuis une fenêtre et le simulateur de capteurs depuis une autre. Kafka Connect publie les nouvelles lignes au fil de l’eau.
+Pour la démonstration du débit, `demarrer.ps1` a déjà envoyé tout le flux : il faut d’abord remettre le chemin flux à zéro. `reinitialiser_flux.ps1` (ou `reinitialiser_flux.sh`) vide le topic `process_events`, les offsets de Kafka Connect, `data/flux/evenements.jsonl`, `lakehouse/bronze_stream`, son checkpoint et `stream_metrics`. Le CSV, `bronze_batch`, Silver, Gold et MLflow ne sont pas touchés.
+
+Ensuite, lancer le moniteur depuis une fenêtre et le simulateur de capteurs depuis une autre. Kafka Connect publie les nouvelles lignes au fil de l’eau, environ 20 par seconde dans le panneau de débit de Grafana. Le second appel du simulateur envoie le reste du flux sans pause, puis le DAG reconstruit Bronze flux et les couches suivantes.
 
 ```powershell
-docker compose exec spark python src/serving/monitor_kafka.py --intervalle 2 --duree 50
+.\reinitialiser_flux.ps1
+docker compose exec spark python src/serving/monitor_kafka.py --intervalle 2 --duree 90
 docker compose exec spark python src/generator/simuler_capteurs.py --rate 20 --max 600
+docker compose exec spark python src/generator/simuler_capteurs.py --rate 0 --attendre
+docker compose exec airflow airflow dags trigger pipeline_process_industriel
 ```
 
 Pour la démo sur le dashboard historique, sélectionner le 6 mars 2019 à partir de 14 h 01, heure du procédé. Les relevés de débit Kafka utilisent l’heure de la démonstration.
