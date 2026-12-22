@@ -59,6 +59,7 @@ Déclencher `pipeline_process_industriel` depuis [Airflow](http://localhost:8080
 - [Validation des requêtes et du débit Kafka](docs/validation_restitution.json).
 - [Gouvernance des données](docs/GOUVERNANCE.md) : catalogue publié dans PostgreSQL, rôle `lecteur_restitution` en lecture seule (Grafana, Metabase), registre RGPD et purge (`src/governance/purge_rgpd.py`).
 - [Fiche de proposition](docs/bigdata/fiche_proposition.md) et [fiche de contribution](docs/bigdata/fiche_contribution.md) du projet Big Data.
+- [Déroulé de la démonstration en direct](docs/bigdata/deroule_demo.md) : commandes et texte, étape par étape.
 - [Résultat du test de bout en bout](docs/ml/validation_projet37_gold.json) et [dernier exemple de réponse opérateur](docs/ml/validation_assistant_reevaluation.json).
 - [MLflow](http://localhost:5000) pour les expériences `s1m4_regression` et `s1m4_reevaluation`.
 
