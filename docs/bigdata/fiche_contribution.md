@@ -1,28 +1,30 @@
 # Fiche de contribution individuelle – Big Data
 
-À remplir par chaque membre, puis à signer. Les commits du dépôt servent de preuve ; un commit fait avec l’assistant de code est compté pour le membre qui l’a demandé et poussé.
+EMSI (École Marocaine des Sciences de l’Ingénieur) · Filière 5AIDO · Encadrante : Pr Fatima Ezzahra MDARBI
 
-| Membre | Rôle | Composants livrés | Fichiers principaux | Part estimée |
-|---|---|---|---|---|
-| [Membre 1] | Ingestion, lakehouse et qualité | Kafka, Kafka Connect, simulateur de capteurs, Bronze batch et flux, Silver, Great Expectations | `docker/kafka-connect/`, `src/generator/`, `src/ingestion/`, `src/transform/`, `src/quality/` | [ %] |
-| [Membre 2] | Analytics et ML | Gold, cube Spark SQL, réconciliation Lambda, modèles MLlib, MLflow, réévaluation | `src/analytics/`, `src/ml/`, `docs/ml/` | [ %] |
-| [Membre 3] | Orchestration, visualisation et gouvernance | DAG Airflow, Docker Compose, export PostgreSQL, Metabase, Grafana, catalogue, rôle lecteur, purge RGPD | `airflow/`, `docker-compose.yml`, `docker/metabase/`, `docker/grafana/`, `src/serving/export_to_postgres.py`, `src/governance/` | [ %] |
+Deux colonnes séparées : la **responsabilité** est le domaine que chaque membre porte et présente à la soutenance ; le **réalisé** ne contient que ce que l’historique Git du dépôt confirme. Un commit fait avec l’assistant de code est compté pour le membre qui l’a demandé et poussé. Chaque membre complète sa ligne avec le travail qu’il a réellement fait, puis signe.
+
+| Membre | Responsabilité | Réalisé, confirmé par Git |
+|---|---|---|
+| Ilyass Belayachi | Pilotage du projet ; ingestion (Kafka, Kafka Connect, simulateur), lakehouse Delta, qualité Great Expectations, analytics Gold et modèles MLlib | `9ed06f4` (10/12) : première version de la plateforme, 78 fichiers (ingestion, Bronze/Silver, qualité, modèle, Airflow, tableaux de bord) ; branche `bigdata-finalisation` : Kafka Connect, réconciliation Lambda, gouvernance, essais d’amélioration du modèle, remise à zéro du flux |
+| Hicham Drief | Orchestration Airflow et Docker, tests | `6e9e94c` (11/12) : réévaluation du modèle, export PostgreSQL, supervision Grafana, détection de dérive ; `4f7a060` (11/12) : cartes Metabase ; `877ed48` (18/12) : correctifs de l’agent et tests |
+| Mouad Essalak | Visualisation Metabase et Grafana, gouvernance des données | [à compléter : aucun commit à son nom au 22/12] |
 
 ## Détail par membre
 
-### [Membre 1]
-- Réalisé : [ ]
-- Difficulté rencontrée et solution : [ ]
+### Ilyass Belayachi
+- Réalisé : [à compléter]
+- Difficulté rencontrée et solution : [à compléter]
 
-### [Membre 2]
-- Réalisé : [ ]
-- Difficulté rencontrée et solution : [ ]
+### Hicham Drief
+- Réalisé : [à compléter]
+- Difficulté rencontrée et solution : [à compléter]
 
-### [Membre 3]
-- Réalisé : [ ]
-- Difficulté rencontrée et solution : [ ]
+### Mouad Essalak
+- Réalisé : [à compléter]
+- Difficulté rencontrée et solution : [à compléter]
 
 ## Travail commun
-Rapport technique, support de soutenance, préparation de la démonstration : [répartition].
+Rapport technique, support de soutenance, préparation de la démonstration : [répartition à compléter].
 
-Signatures : [ ] · [ ] · [ ]
+Signatures : Ilyass Belayachi [ ] · Hicham Drief [ ] · Mouad Essalak [ ]

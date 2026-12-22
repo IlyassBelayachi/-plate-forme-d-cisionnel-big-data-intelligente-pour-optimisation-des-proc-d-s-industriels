@@ -1,6 +1,8 @@
 # Fiche de proposition – Projet Processus Décisionnel Big Data
 
-**Trinôme :** [Membre 1] (ingestion, lakehouse et qualité) · [Membre 2] (analytics et ML) · [Membre 3] (orchestration, visualisation et gouvernance)
+EMSI (École Marocaine des Sciences de l’Ingénieur) · Filière 5AIDO · Encadrante : Pr Fatima Ezzahra MDARBI
+
+**Trinôme :** Ilyass Belayachi (pilotage, ingestion, lakehouse, qualité, analytics et ML) · Hicham Drief (orchestration Airflow et Docker, tests) · Mouad Essalak (visualisation Metabase et Grafana, gouvernance)
 
 ## 1. Titre et problème métier
 **Plateforme décisionnelle pour un procédé industriel continu.** Sur une ligne de production à deux étapes, l’opérateur ne voit qu’a posteriori les écarts des mesures de sortie à leur consigne et ne sait pas quelles variables amont les accompagnent. La plateforme suit ces écarts minute par minute, en historique et en temps réel.
