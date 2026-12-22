@@ -12,6 +12,8 @@ sys.path.append("/app/src")
 import psycopg2
 from psycopg2.extras import Json, execute_values
 
+from governance.catalogue import appliquer_droits, mot_de_passe_lecteur, publier_catalogue
+
 LAKEHOUSE = "/app/lakehouse"
 MLFLOW_DB = "/app/mlflow/mlflow.db"
 RAPPORTS_QUALITE = "/app/docs/quality"
@@ -25,11 +27,12 @@ COUCHES = [
     ("Gold", "gold_kpi_minute"),
     ("Gold", "gold_cube_segments"),
     ("Gold", "gold_features_s1m4"),
+    ("Gold", "gold_reconciliation_lambda"),
 ]
 
 DDL = """
 DROP TABLE IF EXISTS gold_kpi_minute, gold_cube_segments, model_runs, quality_rules, pipeline_layers,
-    model_reevaluation;
+    model_reevaluation, gold_reconciliation_lambda;
 CREATE TABLE gold_kpi_minute (
     minute timestamp, material_segment int, nb_lignes int,
     humidite_moy double precision, temperature_ambiante_moy double precision,
@@ -47,6 +50,9 @@ CREATE TABLE quality_rules (
     regle text, colonne text, reussie boolean, pct_hors_regle double precision, rapport text);
 CREATE TABLE pipeline_layers (
     couche text, table_name text, nb_lignes bigint, mesure_le timestamp);
+CREATE TABLE gold_reconciliation_lambda (
+    chemin text, nb_lignes bigint, event_seq_min bigint, event_seq_max bigint,
+    event_seq_manquants bigint, debut timestamp, fin timestamp, nb_minutes bigint);
 """
 
 
@@ -114,7 +120,8 @@ def lire_derniere_reevaluation(chemin: str):
 
 
 def exporter(con, kpi_rows: list, cube_rows: list, couches: list,
-             mlflow_db: str = MLFLOW_DB, dossier_qualite: str = RAPPORTS_QUALITE) -> dict:
+             mlflow_db: str = MLFLOW_DB, dossier_qualite: str = RAPPORTS_QUALITE,
+             reconciliation_rows: list = (), mot_de_passe_lecteur: str = None) -> dict:
     """Ecrit toutes les tables de service dans une seule transaction."""
     maintenant = datetime.now(timezone.utc).replace(tzinfo=None)
     kpi = [(r["minute"], r["material_segment"], r["nb_lignes"], r["humidite_moy"],
@@ -128,6 +135,9 @@ def exporter(con, kpi_rows: list, cube_rows: list, couches: list,
     reevaluation = lire_derniere_reevaluation(mlflow_db)
     regles = lire_regles_qualite(dossier_qualite)
     layers = [(c, t, n, maintenant) for c, t, n in couches]
+    reconciliation = [(r["chemin"], r["nb_lignes"], r["event_seq_min"], r["event_seq_max"],
+                       r["event_seq_manquants"], r["debut"], r["fin"], r["nb_minutes"])
+                      for r in reconciliation_rows]
 
     with con:
         with con.cursor() as cur:
@@ -141,10 +151,20 @@ def exporter(con, kpi_rows: list, cube_rows: list, couches: list,
             if regles:
                 execute_values(cur, "INSERT INTO quality_rules VALUES %s", regles)
             execute_values(cur, "INSERT INTO pipeline_layers VALUES %s", layers)
+            if reconciliation:
+                execute_values(cur, "INSERT INTO gold_reconciliation_lambda VALUES %s", reconciliation)
+            comptes = {t: n for _, t, n in couches}
+            comptes.update({"model_runs": len(modeles), "quality_rules": len(regles),
+                            "model_reevaluation": int(reevaluation is not None),
+                            "pipeline_layers": len(layers)})
+            nb_catalogue = publier_catalogue(cur, comptes, maintenant)
+            if mot_de_passe_lecteur:
+                appliquer_droits(cur, mot_de_passe_lecteur)
     return {"gold_kpi_minute": len(kpi), "gold_cube_segments": len(cube),
             "model_runs": len(modeles), "model_reevaluation": int(reevaluation is not None),
             "quality_rules": len(regles),
-            "pipeline_layers": len(layers)}
+            "pipeline_layers": len(layers), "gold_reconciliation_lambda": len(reconciliation),
+            "catalogue_donnees": nb_catalogue}
 
 
 def connexion():
@@ -179,10 +199,12 @@ def main():
     kpi_rows = [r.asDict() for r in lire("gold_kpi_minute").collect()]
     cube_rows = [r.asDict() for r in lire("gold_cube_segments").collect()]
     couches = [(c, t, lire(t).count()) for c, t in COUCHES]
+    reconciliation_rows = [r.asDict() for r in lire("gold_reconciliation_lambda").collect()]
     spark.stop()
 
     con = connexion()
-    resultat = exporter(con, kpi_rows, cube_rows, couches)
+    resultat = exporter(con, kpi_rows, cube_rows, couches, reconciliation_rows=reconciliation_rows,
+                        mot_de_passe_lecteur=mot_de_passe_lecteur())
     con.close()
     print("Export PostgreSQL termine :")
     for table, n in resultat.items():

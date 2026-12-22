@@ -8,7 +8,7 @@ import pytest
 pyspark = pytest.importorskip("pyspark")
 from pyspark.sql import SparkSession  # noqa: E402
 
-from gold import kpi_par_minute  # noqa: E402
+from gold import kpi_par_minute, reconciliation_lambda  # noqa: E402
 from silver import deduplicate, to_silver  # noqa: E402
 
 pytestmark = pytest.mark.spark
@@ -69,3 +69,17 @@ def test_gold_ecart_moyen_par_minute(spark):
     assert len(kpi) == 1
     assert kpi[0]["nb_lignes"] == 3
     assert kpi[0]["ecart_consigne_moy"] == pytest.approx(1.5)
+
+
+def test_reconciliation_lambda_compte_chaque_chemin_et_les_trous(spark):
+    lignes = [dict(ligne_bronze(s, f"2019-03-06 14:0{s - 100}:00", 14.0), source_file="continuous_factory_process.csv")
+              for s in (100, 101, 102)]
+    lignes += [dict(ligne_bronze(s, f"2019-03-06 14:0{s - 100}:30", 14.0), source_file="kafka:process_events")
+               for s in (103, 105)]
+    lignes.append(dict(ligne_bronze(105, "2019-03-06 14:05:30", 14.0, ingestion="2026-12-01 11:00:00"),
+                       source_file="kafka:process_events"))          # doublon Kafka, retiré par Silver
+    resultat = {r["chemin"]: r for r in reconciliation_lambda(spark, to_silver(spark.createDataFrame(lignes))).collect()}
+    assert resultat["batch"]["nb_lignes"] == 3 and resultat["batch"]["event_seq_max"] == 102
+    assert resultat["flux"]["nb_lignes"] == 2 and resultat["flux"]["event_seq_min"] == 103
+    assert resultat["total"]["nb_lignes"] == 5
+    assert resultat["total"]["event_seq_manquants"] == 1          # event_seq 104 absent

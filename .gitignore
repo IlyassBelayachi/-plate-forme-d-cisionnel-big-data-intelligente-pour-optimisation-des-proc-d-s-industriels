@@ -11,3 +11,4 @@ __pycache__/
 coverage.xml
 .coverage
 .pytest_cache/
+data/flux/

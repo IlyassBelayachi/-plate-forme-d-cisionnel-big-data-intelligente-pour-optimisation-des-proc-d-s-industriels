@@ -6,7 +6,7 @@ sys.path.append("/app/src")
 from delta import configure_spark_with_delta_pip
 from pyspark.sql import SparkSession
 
-from analytics.gold import cube_segments, features_ml, kpi_par_minute
+from analytics.gold import cube_segments, features_ml, kpi_par_minute, reconciliation_lambda
 
 SILVER = "/app/lakehouse/silver_process_events"
 DOSSIER_GOLD = "/app/lakehouse"
@@ -33,6 +33,7 @@ def main():
         "gold_kpi_minute": kpi_par_minute(spark, silver),
         "gold_cube_segments": cube_segments(spark, silver),
         "gold_features_s1m4": features_ml(silver),
+        "gold_reconciliation_lambda": reconciliation_lambda(spark, silver),
     }
     for nom, df in tables.items():
         chemin = f"{DOSSIER_GOLD}/{nom}"
@@ -43,6 +44,9 @@ def main():
 
     print("\n=== Cube : segment de matiere x consigne definie ===")
     spark.read.format("delta").load(f"{DOSSIER_GOLD}/gold_cube_segments").show(20, truncate=False)
+
+    print("=== Réconciliation Lambda (batch + flux) ===")
+    spark.read.format("delta").load(f"{DOSSIER_GOLD}/gold_reconciliation_lambda").show(truncate=False)
 
     print("=== Jeu d'entrainement / de test ===")
     (spark.read.format("delta").load(f"{DOSSIER_GOLD}/gold_features_s1m4")
