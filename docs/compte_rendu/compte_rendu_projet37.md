@@ -66,7 +66,16 @@ En v1, 6 des 9 échecs venaient du délai de 180 s dépassé (raisonnement long 
 
 Progression mesurée : 73,5 % (v1) → 82,4 % (v2) → 94,1 % (v3). Les 2 échecs restants (Q11, Q12) sont des appels en trop à `consulter_etat` avant `comparer_reglages` : la réponse reste juste.
 
-**Biais à déclarer :** les corrections de v3 ont été conçues à partir des échecs de v2 sur ce même jeu de 34 questions. Le score de v3 est donc optimiste. Une mesure sur un jeu de questions nouveau, écrit par un autre membre de l’équipe, reste à faire. La v3 égale aussi la référence par règles (94,1 %), car celle-ci sert de secours quand le LLM n’appelle aucun outil.
+**Biais et jeu indépendant :** les corrections de v3 ont été conçues à partir des échecs de v2 sur ce même jeu de 34 questions, dont le score est donc optimiste. Un second jeu de 30 questions nouvelles (`tests/agent/jeu_de_test_independant.jsonl`) a été écrit le 21/12/2026 après le gel du code (commit `877ed48`, qui inclut les corrections de dates de Hicham), et n’a jamais servi à régler l’agent. Chaque rapport enregistre le commit évalué et l’empreinte SHA-256 du jeu.
+
+| Version | Jeu de développement (34) | Jeu indépendant (30) | Source |
+|---|---|---|---|
+| Règles seules (mode dégradé, outils factices) | 94,1 % | 76,7 % | `docs/ml/evaluation_agent_independant_regles.json` |
+| Agent LLM (agent-procede, GPU), code de `877ed48` | 94,1 % (mesuré avant `877ed48`) | **96,7 %** (29/30), latence médiane 39,6 s | `docs/ml/evaluation_agent_independant.json` |
+
+La chute des règles de 94,1 % à 76,7 % mesure à elle seule l’optimisme du jeu de développement : des formulations nouvelles (« fais tourner le simulateur », « une baisse de la consigne ») ne sont pas reconnues. Sur le jeu indépendant, mesuré le 21/12/2026, l’agent LLM obtient 96,7 % : 100 % sur la minute extraite et sur les refus, un seul échec. C’est le chiffre à présenter comme résultat. L’écart avec les règles (76,7 %) montre ce qu’apporte le LLM : il comprend des formulations que les règles ne reconnaissent pas.
+
+Seul échec : H18 (« Pourquoi le simulateur ne permet-il pas de recommander un réglage réel ? »). Le LLM répond sans appeler la recherche documentaire, et les règles de secours ne reconnaissent pas la question. Avec 30 cas, un cas vaut 3,3 points : l’intervalle de confiance à 95 % (Wilson) va de 83 % à 99 %. Conformément au protocole, l’agent n’a pas été modifié après cette mesure. L’empreinte enregistrée correspond au fichier avec fins de ligne Windows (CRLF) ; le contenu est identique au fichier du dépôt.
 
 ## R4. Limites et regard critique (2 pts)
 

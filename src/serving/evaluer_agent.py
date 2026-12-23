@@ -4,9 +4,11 @@ Exemples (depuis le conteneur spark) :
   python src/serving/evaluer_agent.py                     # agent complet (LLM Ollama + outils sur PostgreSQL)
   python src/serving/evaluer_agent.py --mode regles       # référence sans LLM (mode dégradé)
   python src/serving/evaluer_agent.py --outils-factices   # sans PostgreSQL : seul le choix d’outil est mesuré
+  python src/serving/evaluer_agent.py --independant       # jeu indépendant, jamais utilisé pour le réglage
 """
 
 import argparse
+import hashlib
 from collections import defaultdict
 from datetime import datetime, timezone
 import json
@@ -20,7 +22,34 @@ from agent_procede import RACINE, appeler_llm, choisir_outils, echanger, execute
 from garde_fous import Journal, verifier_question
 
 JEU = RACINE / "tests" / "agent" / "jeu_de_test.jsonl"
+# Jeu écrit après le gel du code de l’agent, jamais utilisé pour le régler (voir tests/agent/README.md).
+JEU_INDEPENDANT = RACINE / "tests" / "agent" / "jeu_de_test_independant.jsonl"
 SORTIE = RACINE / "docs" / "ml" / "evaluation_agent.json"
+
+
+def version_code(racine=RACINE):
+    """Commit Git du code évalué, lu sans dépendre de la commande git (absente du conteneur)."""
+    tete = racine / ".git" / "HEAD"
+    if not tete.exists():
+        return None
+    reference = tete.read_text(encoding="utf-8").strip()
+    if not reference.startswith("ref: "):
+        return reference
+    nom = reference[5:]
+    fichier = racine / ".git" / nom
+    if fichier.exists():
+        return fichier.read_text(encoding="utf-8").strip()
+    emballees = racine / ".git" / "packed-refs"
+    if emballees.exists():
+        for ligne in emballees.read_text(encoding="utf-8").splitlines():
+            if ligne.endswith(" " + nom):
+                return ligne.split()[0]
+    return None
+
+
+def empreinte(chemin):
+    """SHA-256 du contenu avec fins de ligne LF, identique sous Windows (CRLF) et Linux."""
+    return hashlib.sha256(chemin.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def charger_jeu(chemin=JEU):
@@ -112,8 +141,14 @@ def main():
     parser.add_argument("--mode", choices=["llm", "regles"], default="llm")
     parser.add_argument("--outils-factices", action="store_true")
     parser.add_argument("--jeu", type=Path, default=JEU)
-    parser.add_argument("--sortie", type=Path, default=SORTIE)
+    parser.add_argument("--independant", action="store_true",
+                        help="jeu indépendant ; sortie dans docs/ml/evaluation_agent_independant.json")
+    parser.add_argument("--sortie", type=Path)
     args = parser.parse_args()
+    if args.independant:
+        args.jeu = JEU_INDEPENDANT
+    if args.sortie is None:
+        args.sortie = SORTIE.with_name("evaluation_agent_independant.json") if args.independant else SORTIE
 
     url = os.environ.get("AGENT_LLM_URL", "http://ollama:11434/v1")
     modele = os.environ.get("AGENT_LLM_MODEL", "agent-procede")
@@ -131,6 +166,8 @@ def main():
         "modele": modele if args.mode == "llm" else "regles_mode_degrade",
         "outils": "factices" if args.outils_factices else "postgres",
         "jeu": str(args.jeu.relative_to(RACINE)) if args.jeu.is_relative_to(RACINE) else str(args.jeu),
+        "jeu_sha256": empreinte(args.jeu),
+        "commit": version_code(),
         "synthese": agreger(resultats),
         "resultats": resultats,
     }
