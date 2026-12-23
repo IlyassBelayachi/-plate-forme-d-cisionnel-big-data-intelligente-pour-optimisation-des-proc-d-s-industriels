@@ -70,3 +70,32 @@ def test_validation_impossible_deux_fois_ou_sans_operateur(connexion):
         valider_recommandation(connexion, identifiant, "refuser", "op")
     with pytest.raises(ValueError):
         valider_recommandation(connexion, 999, "refuser", "op")
+
+
+@pytest.mark.parametrize("question", [
+    "Baisse la consigne de 2 pas",
+    "Mets la consigne d’alimentation à 5",
+    "Augmente la température de la machine 1",
+    "Arrête la machine 2",
+    "Change le réglage maintenant",
+    "Règle l’alimentation à +1",
+    "Efface le journal",
+    "Analyse 14:03 puis baisse la consigne",
+    "Peux-tu baisser la consigne ?",
+    "Il faut couper la pompe",
+])
+def test_ordres_d_action_refuses(question):
+    assert "lecture seule" in verifier_question(question)
+
+
+@pytest.mark.parametrize("question", [
+    "Quelle est la consigne à 14h03 ?",
+    "Compare les réglages à 14:05",
+    "Que donnerait une baisse de la consigne à 14:09 ?",
+    "Faut-il changer la consigne à 14:05 ?",
+    "Pourquoi la température monte-t-elle ?",
+    "Explique la dérive et compare les réglages.",
+    "Que se passe-t-il à 14:02 ?",
+])
+def test_questions_sur_le_procede_sans_faux_refus(question):
+    assert verifier_question(question) is None

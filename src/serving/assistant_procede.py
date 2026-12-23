@@ -4,9 +4,11 @@ import argparse
 from datetime import datetime
 import json
 from pathlib import Path
+from typing import Any
 
 from calibrer_derive import lire_csv
-from detecter_derive import CIBLE, detecter, lire_gold
+from detecter_derive import CIBLE, detecter, lire_gold, parametres_detecteur
+from typage import Ligne, Resultat
 
 
 RACINE = Path(__file__).resolve().parents[2]
@@ -15,7 +17,7 @@ REGLAGES = (-2, -1, 0, 1, 2)
 GAIN_SIMULE = 0.75
 
 
-def comparer_reglages(ecart):
+def comparer_reglages(ecart: float) -> dict[str, Any]:
     """Une variation d'un pas normalisé modifie l'écart simulé de 0,75 unité."""
     scenarios = []
     for variation in REGLAGES:
@@ -46,11 +48,11 @@ def comparer_reglages(ecart):
     }
 
 
-def expliquer(lignes, minute, calibration, source):
-    seuil = calibration["seuil"]
-    duree = calibration["duree_minimale_minutes"]
+def expliquer(lignes: list[Ligne], minute: datetime, calibration: dict[str, Any], source: str) -> Resultat:
+    parametres = parametres_detecteur(calibration)
+    seuil, duree = parametres["seuil"], parametres["minutes"]
     observation = next(
-        (ligne for ligne in detecter(lignes, seuil, duree) if ligne["minute"] >= minute.isoformat()),
+        (ligne for ligne in detecter(lignes, **parametres) if ligne["minute"] >= minute.isoformat()),
         None,
     )
     reponse = {
@@ -65,6 +67,14 @@ def expliquer(lignes, minute, calibration, source):
 
     reponse["observation"] = observation
     statut = observation["statut"]
+    if statut == "ecart_persistant":
+        return {
+            **reponse, "decision": "surveiller_ecart_persistant",
+            "seuil_persistant": parametres["seuil_persistant"],
+            "motif": (f"L’écart de la minute reste sous le seuil, mais sa moyenne sur {parametres['fenetre']} minutes "
+                      f"({observation['moyenne_glissante']:+.3f}) dépasse le seuil de persistance "
+                      f"({parametres['seuil_persistant']:.3f}) calibré sur l’entraînement."),
+        }
     if statut == "stable":
         return {**reponse, "decision": "surveiller", "motif": "L’écart moyen est inférieur au seuil."}
     if statut == "ecart_a_confirmer":
@@ -79,7 +89,7 @@ def expliquer(lignes, minute, calibration, source):
     }
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--minute", type=datetime.fromisoformat, required=True)
     parser.add_argument("--calibration", type=Path, default=RAPPORT)

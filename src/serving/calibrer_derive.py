@@ -9,8 +9,10 @@ import json
 from math import isfinite
 from pathlib import Path
 from statistics import mean, quantiles
+from typing import Any
 
-from detecter_derive import CIBLE, detecter
+from detecter_derive import CIBLE, FENETRE_PERSISTANCE, detecter, moyennes_glissantes
+from typage import Ligne
 
 
 COUPURE = 11270
@@ -20,8 +22,8 @@ SETPOINT = ACTUAL.replace(".Actual", ".Setpoint")
 CONSIGNE_DEFINIE = "Stage1.Output.Measurement0.U.Setpoint"
 
 
-def lire_csv(chemin):
-    periodes = [defaultdict(list), defaultdict(list)]
+def lire_csv(chemin: Path) -> tuple[list[Ligne], list[Ligne], list[str]]:
+    periodes: list[defaultdict[datetime, list[float]]] = [defaultdict(list), defaultdict(list)]
     with chemin.open(encoding="utf-8-sig", newline="") as fichier:
         lecteur = csv.DictReader(fichier)
         requises = {"time_stamp", ACTUAL, SETPOINT, CONSIGNE_DEFINIE}
@@ -47,14 +49,14 @@ def lire_csv(chemin):
         del train[minute]
         del test[minute]
 
-    def moyennes(periode):
+    def moyennes(periode: dict[datetime, list[float]]) -> list[Ligne]:
         return [(minute, mean(valeurs) if valeurs else None) for minute, valeurs in sorted(periode.items())]
 
     return moyennes(train), moyennes(test), sorted(minute.isoformat() for minute in communes)
 
 
-def bilan(lignes, seuil):
-    resultats = list(detecter(lignes, seuil, DUREE))
+def bilan(lignes: list[Ligne], seuil: float, seuil_persistant: float | None = None) -> dict[str, Any]:
+    resultats = list(detecter(lignes, seuil, DUREE, seuil_persistant, FENETRE_PERSISTANCE))
     episodes = []
     for ligne in resultats:
         if ligne["statut"] != "derive":
@@ -73,9 +75,10 @@ def bilan(lignes, seuil):
     }
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", type=Path)
+    parser.add_argument("--sortie", type=Path, help="fichier JSON à écrire (UTF-8) au lieu de la sortie standard")
     args = parser.parse_args()
 
     train, test, communes = lire_csv(args.csv)
@@ -85,9 +88,12 @@ def main():
     seuil = quantiles(valeurs_train, n=100, method="inclusive")[94]
     if seuil <= 0:
         parser.error("Le percentile d'entraînement ne fournit pas un seuil positif.")
+    # Persistance : même règle du 95e centile, appliquée à la moyenne glissante des écarts d’entraînement.
+    glissantes_train = [abs(m) for _, m in moyennes_glissantes(train, FENETRE_PERSISTANCE) if m is not None]
+    seuil_persistant = quantiles(glissantes_train, n=100, method="inclusive")[94] if len(glissantes_train) >= 20 else None
     with args.csv.open("rb") as fichier:
         sha256 = file_digest(fichier, "sha256").hexdigest()
-    print(json.dumps({
+    rapport = json.dumps({
         "csv_sha256": sha256,
         "cible": CIBLE,
         "calibration": "95e percentile de la valeur absolue des écarts moyens par minute en entraînement",
@@ -95,9 +101,20 @@ def main():
         "minutes_communes_exclues": communes,
         "seuil": seuil,
         "duree_minimale_minutes": DUREE,
-        "entrainement": bilan(train, seuil),
-        "test": bilan(test, seuil),
-    }, ensure_ascii=False, indent=2, allow_nan=False))
+        "calibration_persistance": (
+            f"95e percentile de la valeur absolue de la moyenne glissante sur {FENETRE_PERSISTANCE} minutes "
+            "des écarts en entraînement ; s’applique aux minutes sous le seuil instantané"
+        ),
+        "fenetre_persistance_minutes": FENETRE_PERSISTANCE,
+        "seuil_persistant": seuil_persistant,
+        "entrainement": bilan(train, seuil, seuil_persistant),
+        "test": bilan(test, seuil, seuil_persistant),
+    }, ensure_ascii=False, indent=2, allow_nan=False)
+    if args.sortie:
+        args.sortie.write_text(rapport + "\n", encoding="utf-8")
+        print(f"Calibration écrite dans {args.sortie}")
+    else:
+        print(rapport)
 
 
 if __name__ == "__main__":

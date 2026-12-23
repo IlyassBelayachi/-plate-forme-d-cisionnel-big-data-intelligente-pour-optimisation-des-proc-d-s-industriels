@@ -1,6 +1,7 @@
 """Agent Projet 37 avec LLM, appels d’outils et mémoire SQLite par session."""
 
 import argparse
+from collections.abc import Sequence
 from contextlib import closing
 from datetime import datetime
 import json
@@ -9,15 +10,16 @@ from pathlib import Path
 import re
 import sqlite3
 import time
+from typing import Any
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 from assistant_procede import RACINE, RAPPORT, expliquer
 from connaissances import rechercher
-from detecter_derive import lire_gold
-from garde_fous import (
-    Journal, enregistrer_recommandation, lister_recommandations, valider_recommandation, verifier_question,
-)
+from detecter_derive import DonneesIndisponibles, lire_gold
+from garde_fous import (Journal, enregistrer_recommandation, lister_recommandations, valider_recommandation,
+                        verifier_question)
+from typage import LLM, Appel, Arguments, Executeur, Message, Resultat
 
 
 INSTRUCTIONS = (
@@ -52,7 +54,8 @@ FENETRE_MEMOIRE = 6
 MAX_APPELS = 8
 
 
-def definition_outil(nom, description, exige_minute, proprietes=None):
+def definition_outil(nom: str, description: str, exige_minute: bool,
+                     proprietes: dict[str, Any] | None = None) -> dict[str, Any]:
     if proprietes is None:
         proprietes = {"minute": {"type": "string", "description": "Date locale ISO, ex. 2019-03-06T14:03"}} if exige_minute else {}
     return {"type": "function", "function": {
@@ -76,7 +79,7 @@ OUTILS = [
 ]
 
 
-def executer_outil(nom, arguments):
+def executer_outil(nom: str, arguments: Arguments) -> Resultat:
     if not isinstance(arguments, dict):
         raise ValueError("Les arguments doivent être un objet JSON.")
     if nom == "consulter_reevaluation" and not arguments:
@@ -106,7 +109,7 @@ def executer_outil(nom, arguments):
     return resultat
 
 
-def appeler_llm(messages, url, modele, cle):
+def appeler_llm(messages: list[Message], url: str, modele: str, cle: str | None) -> Message:
     corps = json.dumps({"model": modele, "messages": messages, "tools": OUTILS}).encode("utf-8")
     entetes = {"Content-Type": "application/json"}
     if cle:
@@ -117,7 +120,7 @@ def appeler_llm(messages, url, modele, cle):
     return {cle: message[cle] for cle in ("role", "content", "tool_calls") if cle in message}
 
 
-def presenter_resultat(nom, resultat):
+def presenter_resultat(nom: str, resultat: Resultat) -> str:
     """Formate les faits avec leur provenance, indépendamment du texte du LLM."""
     if "erreur" in resultat:
         return f"Outil {nom} — {resultat['erreur']}"
@@ -169,7 +172,8 @@ def presenter_resultat(nom, resultat):
     return historique + "\n\n" + "\n".join(lignes)
 
 
-def traiter(question, historique, llm, executer=executer_outil, journal=None):
+def traiter(question: str, historique: list[Message], llm: LLM, executer: Executeur = executer_outil,
+            journal: Journal | None = None) -> list[Message]:
     journal = journal or Journal(None)
     tour = [{"role": "user", "content": question}]
     refus = verifier_question(question)
@@ -187,7 +191,7 @@ def traiter(question, historique, llm, executer=executer_outil, journal=None):
     if minute_courante:
         minutes_donnees = {minute_courante}
     appels_effectues = 0
-    faits = {}
+    faits: dict[tuple[str, str], str] = {}
     while appels_effectues <= MAX_APPELS:
         try:
             message = llm(messages + tour)
@@ -198,11 +202,11 @@ def traiter(question, historique, llm, executer=executer_outil, journal=None):
         appels = message.get("tool_calls") or []
         if not appels and appels_effectues == 0:
             # Le LLM a répondu sans outil : les règles du mode dégradé prennent le relais.
-            for nom, arguments in choisir_outils(question, historique):
-                resultat = executer_protege(executer, nom, arguments)
-                journal.ecrire("appel_outil", outil=nom, arguments=arguments, mode="secours_regles",
+            for nom, arguments_regles in choisir_outils(question, historique):
+                resultat = executer_protege(executer, nom, arguments_regles)
+                journal.ecrire("appel_outil", outil=nom, arguments=arguments_regles, mode="secours_regles",
                                statut="erreur" if "erreur" in resultat else "ok")
-                faits[(nom, json.dumps(arguments))] = presenter_resultat(nom, resultat)
+                faits[(nom, json.dumps(arguments_regles))] = presenter_resultat(nom, resultat)
         if not appels:
             tour[-1] = {
                 "role": "assistant",
@@ -245,10 +249,11 @@ def traiter(question, historique, llm, executer=executer_outil, journal=None):
     raise RuntimeError("Le LLM n’a pas conclu dans la limite d’appels d’outils.")
 
 
-def executer_protege(executer, nom, arguments):
+def executer_protege(executer: Executeur, nom: str, arguments: Arguments) -> Resultat:
+    """Une panne de la base ou un argument invalide devient une erreur lisible, pas un arrêt de l’agent."""
     try:
         return executer(nom, arguments)
-    except (ValueError, TypeError) as erreur:
+    except (ValueError, TypeError, OSError, DonneesIndisponibles) as erreur:
         return {"erreur": str(erreur)}
 
 
@@ -262,7 +267,7 @@ DATE_ISO = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 REFERENCE_MINUTE = re.compile(r"\b(?:cette|la\s+m[eê]me)\s+(?:m[eê]me\s+)?(?:minute|heure)\b", re.IGNORECASE)
 
 
-def extraire_minute(question):
+def extraire_minute(question: str) -> str | None:
     """Minute ISO ou heure seule ; une heure seule désigne le run unique du 6 mars 2019."""
     trouve = MINUTE_ISO.search(question)
     if trouve:
@@ -287,7 +292,7 @@ def extraire_minute(question):
     return None
 
 
-def choisir_outils(question, historique=()):
+def choisir_outils(question: str, historique: Sequence[Message] = ()) -> list[Appel]:
     """Règles du mode dégradé, sans LLM. Servent aussi de référence dans l’évaluation."""
     texte = question.lower()
     minute = extraire_minute(question)
@@ -308,13 +313,14 @@ def choisir_outils(question, historique=()):
     return appels
 
 
-def mode_degrade(question, executer=executer_outil, journal=None, historique=()):
+def mode_degrade(question: str, executer: Executeur = executer_outil, journal: Journal | None = None,
+                 historique: Sequence[Message] = ()) -> str:
     journal = journal or Journal(None)
     faits = []
     for nom, arguments in choisir_outils(question, historique):
         try:
             resultat = executer(nom, arguments)
-        except (ValueError, TypeError, OSError) as erreur:
+        except (ValueError, TypeError, OSError, DonneesIndisponibles) as erreur:
             resultat = {"erreur": str(erreur)}
         journal.ecrire("appel_outil", outil=nom, arguments=arguments, mode="degrade",
                        statut="erreur" if "erreur" in resultat else "ok")
@@ -325,7 +331,8 @@ def mode_degrade(question, executer=executer_outil, journal=None, historique=())
     return entete + "\n\n" + "\n\n".join(faits)
 
 
-def echanger(base, session, question, llm, executer=executer_outil, journal=None):
+def echanger(base: Path, session: str, question: str, llm: LLM, executer: Executeur = executer_outil,
+             journal: Journal | None = None) -> str:
     journal = journal or Journal(None)
     base.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(base)) as connexion, connexion:
@@ -341,7 +348,7 @@ def echanger(base, session, question, llm, executer=executer_outil, journal=None
         ).fetchall()
         historique = [message for (tour,) in reversed(recents) for message in json.loads(tour)]
 
-        def executer_avec_validation(nom, arguments):
+        def executer_avec_validation(nom: str, arguments: Arguments) -> Resultat:
             resultat = executer(nom, arguments)
             if nom == "comparer_reglages" and isinstance(resultat, dict) and "simulation" in resultat:
                 proposition = resultat["simulation"]["scenario_retenu"]
@@ -355,10 +362,10 @@ def echanger(base, session, question, llm, executer=executer_outil, journal=None
         tour = traiter(question, historique, llm, executer_avec_validation, journal)
         connexion.execute("INSERT INTO tours(session, messages) VALUES (?, ?)", (session, json.dumps(tour)))
         journal.ecrire("reponse", session=session, reponse=tour[-1]["content"])
-        return tour[-1]["content"]
+        return str(tour[-1]["content"])
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session")
     parser.add_argument("--question")
@@ -392,7 +399,7 @@ def main():
     modele = os.environ.get("AGENT_LLM_MODEL", "agent-procede")
     cle = os.environ.get("AGENT_LLM_KEY")
 
-    def llm(messages):
+    def llm(messages: list[Message]) -> Message:
         return appeler_llm(messages, url, modele, cle)
 
     print(echanger(args.memoire, args.session, args.question, llm, journal=journal))

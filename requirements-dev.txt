@@ -1,3 +1,4 @@
 # Tests de l’agent et des modules sans Spark (CI et poste local).
 pytest==9.1.1
 pytest-cov==7.1.0
+mypy==2.5.0

@@ -153,7 +153,7 @@ services:
       - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
   metabase:
-    image: metabase/metabase:latest
+    image: metabase/metabase@sha256:e3452160d3985c27e45ef4b0894dcae165d0d0f82a227cd7dd4c2afe4cb4f13a
     container_name: metabase
     restart: unless-stopped
     ports:
@@ -167,7 +167,7 @@ services:
       MB_DB_HOST: postgres
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
     container_name: grafana
     restart: unless-stopped
     ports:
