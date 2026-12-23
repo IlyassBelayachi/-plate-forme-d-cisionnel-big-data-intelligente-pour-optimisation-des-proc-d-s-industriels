@@ -37,3 +37,11 @@ def test_expliquer_stable_et_a_confirmer():
 def test_expliquer_minute_absente_donne_une_abstention():
     resultat = expliquer(lignes([0.1]), T0 + timedelta(hours=3), CALIBRATION, "test")
     assert resultat["decision"] == "abstention"
+
+
+def test_expliquer_ecart_persistant():
+    calibration = {**CALIBRATION, "seuil_persistant": 0.5, "fenetre_persistance_minutes": 10}
+    resultat = expliquer(lignes([0.8] * 12), T0 + timedelta(minutes=11), calibration, "test")
+    assert resultat["decision"] == "surveiller_ecart_persistant"
+    assert "moyenne sur 10 minutes" in resultat["motif"]
+    assert "simulation" not in resultat

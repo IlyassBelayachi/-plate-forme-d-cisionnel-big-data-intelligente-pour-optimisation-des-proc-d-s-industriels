@@ -237,3 +237,17 @@ def test_arguments_llm_invalides_rendus_sans_exception(arguments):
 
     tour = agent.traiter("Consulte MLflow.", [], llm, executer)
     assert "Arguments JSON invalides" in tour[-1]["content"] or "objet JSON" in tour[-1]["content"]
+
+
+def test_panne_de_la_base_rendue_lisible_sans_arret():
+    from detecter_derive import DonneesIndisponibles
+
+    def panne(nom, arguments):
+        raise DonneesIndisponibles("Base Gold PostgreSQL indisponible (test).")
+    llm = llm_scripte(
+        {"role": "assistant", "tool_calls": [appel("consulter_etat", {"minute": MINUTE})]},
+        {"role": "assistant", "content": "fin"},
+    )
+    tour = agent.traiter("Etat à 2019-03-06T14:03 ?", [], llm, panne)
+    assert "PostgreSQL indisponible" in tour[-1]["content"]
+    assert "PostgreSQL indisponible" in agent.mode_degrade("Etat à 2019-03-06T14:03 ?", panne)

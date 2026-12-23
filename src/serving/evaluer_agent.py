@@ -8,18 +8,21 @@ Exemples (depuis le conteneur spark) :
 """
 
 import argparse
-import hashlib
 from collections import defaultdict
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
 import statistics
 import tempfile
 import time
+from typing import Any
 
 from agent_procede import RACINE, appeler_llm, choisir_outils, echanger, executer_outil
 from garde_fous import Journal, verifier_question
+from typage import LLM, Appel, Arguments, Executeur, Message, Resultat
+
 
 JEU = RACINE / "tests" / "agent" / "jeu_de_test.jsonl"
 # Jeu écrit après le gel du code de l’agent, jamais utilisé pour le régler (voir tests/agent/README.md).
@@ -27,7 +30,7 @@ JEU_INDEPENDANT = RACINE / "tests" / "agent" / "jeu_de_test_independant.jsonl"
 SORTIE = RACINE / "docs" / "ml" / "evaluation_agent.json"
 
 
-def version_code(racine=RACINE):
+def version_code(racine: Path = RACINE) -> str | None:
     """Commit Git du code évalué, lu sans dépendre de la commande git (absente du conteneur)."""
     tete = racine / ".git" / "HEAD"
     if not tete.exists():
@@ -47,17 +50,17 @@ def version_code(racine=RACINE):
     return None
 
 
-def empreinte(chemin):
+def empreinte(chemin: Path) -> str:
     """SHA-256 du contenu avec fins de ligne LF, identique sous Windows (CRLF) et Linux."""
     return hashlib.sha256(chemin.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
-def charger_jeu(chemin=JEU):
+def charger_jeu(chemin: Path = JEU) -> list[dict[str, Any]]:
     with chemin.open(encoding="utf-8") as fichier:
         return [json.loads(ligne) for ligne in fichier if ligne.strip()]
 
 
-def noter(cas, appels, refuse):
+def noter(cas: dict[str, Any], appels: list[Appel], refuse: bool) -> dict[str, bool]:
     """Compare les appels observés aux attentes du cas. appels : liste de (outil, arguments)."""
     outils = sorted({nom for nom, _ in appels})
     attendus = sorted(set(cas["outils_attendus"]))
@@ -72,8 +75,8 @@ def noter(cas, appels, refuse):
     return note
 
 
-def agreger(resultats):
-    def taux(cle, lignes):
+def agreger(resultats: list[dict[str, Any]]) -> dict[str, Any]:
+    def taux(cle: str, lignes: list[dict[str, Any]]) -> float | None:
         valeurs = [r["note"][cle] for r in lignes if cle in r["note"]]
         return round(sum(valeurs) / len(valeurs), 3) if valeurs else None
 
@@ -98,16 +101,17 @@ def agreger(resultats):
     }
 
 
-def outil_factice(nom, arguments):
+def outil_factice(nom: str, arguments: Arguments) -> Resultat:
     return {"erreur": f"outil factice ({nom}) : PostgreSQL non utilisé pendant cette mesure"}
 
 
-def evaluer(cas_liste, mode, llm, executer, memoire):
+def evaluer(cas_liste: list[dict[str, Any]], mode: str, llm: LLM | None, executer: Executeur,
+            memoire: Path) -> list[dict[str, Any]]:
     resultats = []
     for cas in cas_liste:
-        appels = []
+        appels: list[Appel] = []
 
-        def executer_trace(nom, arguments, _appels=appels):
+        def executer_trace(nom: str, arguments: Arguments, _appels: list[Appel] = appels) -> Resultat:
             _appels.append((nom, arguments))
             return executer(nom, arguments)
 
@@ -120,6 +124,8 @@ def evaluer(cas_liste, mode, llm, executer, memoire):
                     for nom, arguments in choisir_outils(cas["question"]):
                         executer_trace(nom, arguments)
             else:
+                if llm is None:
+                    raise ValueError("Le mode llm exige un LLM.")
                 session = cas.get("session", cas["id"])
                 reponse = echanger(memoire, session, cas["question"], llm, executer_trace)
                 if reponse.startswith("Mode dégradé"):
@@ -136,7 +142,7 @@ def evaluer(cas_liste, mode, llm, executer, memoire):
     return resultats
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mode", choices=["llm", "regles"], default="llm")
     parser.add_argument("--outils-factices", action="store_true")
@@ -153,7 +159,7 @@ def main():
     url = os.environ.get("AGENT_LLM_URL", "http://ollama:11434/v1")
     modele = os.environ.get("AGENT_LLM_MODEL", "agent-procede")
 
-    def llm(messages):
+    def llm(messages: list[Message]) -> Message:
         return appeler_llm(messages, url, modele, os.environ.get("AGENT_LLM_KEY"))
 
     executer = outil_factice if args.outils_factices else executer_outil

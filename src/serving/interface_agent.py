@@ -21,7 +21,7 @@ import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
 from agent_procede import RACINE, RAPPORT, appeler_llm, echanger  # noqa: E402
-from detecter_derive import detecter, lire_gold  # noqa: E402
+from detecter_derive import detecter, lire_gold, parametres_detecteur  # noqa: E402
 from garde_fous import Journal, lire_journal, recommandations_detaillees, valider_recommandation  # noqa: E402
 
 URL = os.environ.get("AGENT_LLM_URL", "http://ollama:11434/v1")
@@ -31,6 +31,7 @@ JOURNAL = Path(os.environ.get("AGENT_JOURNAL", RACINE / "data" / "agent" / "jour
 
 GRIS_FOND, PANNEAU, ENCRE, GRIS = "#D8DBD8", "#EEF0EE", "#1F2629", "#5B656A"
 TRAIT, ACTION, DERIVE, A_CONFIRMER, REFUS = "#B4BAB7", "#2E5E7E", "#C7870A", "#E3BE6A", "#A8322A"
+PERSISTANT = "#8C6D2F"  # écart durable sous le seuil : ambre éteint, distinct de la dérive
 
 STYLE = f"""
 <style>
@@ -97,7 +98,7 @@ def preparer_tendance():
     debut = datetime.fromisoformat(calibration["test"]["debut"])
     fin = datetime.fromisoformat(calibration["test"]["fin"])
     lignes = [(m, e) for m, e in lire_gold() if debut <= m <= fin]
-    resultats = list(detecter(lignes, calibration["seuil"], calibration["duree_minimale_minutes"]))
+    resultats = list(detecter(lignes, **parametres_detecteur(calibration)))
     tableau = pd.DataFrame(resultats)
     tableau["minute"] = pd.to_datetime(tableau["minute"])
     return tableau, calibration
@@ -116,8 +117,8 @@ def graphique(tableau, seuil):
     points = base.mark_circle(size=70, opacity=1).encode(
         y="ecart_consigne_moy:Q",
         color=alt.Color("statut:N", scale=alt.Scale(
-            domain=["stable", "ecart_a_confirmer", "derive", "indisponible"],
-            range=[GRIS, A_CONFIRMER, DERIVE, TRAIT]), legend=None),
+            domain=["stable", "ecart_persistant", "ecart_a_confirmer", "derive", "indisponible"],
+            range=[GRIS, PERSISTANT, A_CONFIRMER, DERIVE, TRAIT]), legend=None),
         size=alt.condition(choix, alt.value(160), alt.value(55)),
         tooltip=[alt.Tooltip("minute:T", format="%H:%M", title="Minute"),
                  alt.Tooltip("ecart_consigne_moy:Q", format="+.3f", title="Écart"),
@@ -170,6 +171,11 @@ def bloc_tendance():
                         '<div class="legende">en dérive sur la période analysée</div>', unsafe_allow_html=True)
             st.markdown(f'<p class="legende">Seuil ±{seuil:.3f}, alerte après {calibration["duree_minimale_minutes"]} '
                         "minutes du même signe. Cliquez sur une minute pour l’examiner.</p>", unsafe_allow_html=True)
+            if calibration.get("seuil_persistant") is not None:
+                persistantes = int((tableau["statut"] == "ecart_persistant").sum())
+                st.markdown(f'<p class="legende">{persistantes} min d’écart persistant : sous le seuil, mais moyenne '
+                            f'sur {calibration.get("fenetre_persistance_minutes", 10)} min au-delà de '
+                            f'±{calibration["seuil_persistant"]:.3f}.</p>', unsafe_allow_html=True)
         with courbe:
             evenement = st.altair_chart(graphique(tableau, seuil), use_container_width=True,
                                         on_select="rerun", key="tendance")

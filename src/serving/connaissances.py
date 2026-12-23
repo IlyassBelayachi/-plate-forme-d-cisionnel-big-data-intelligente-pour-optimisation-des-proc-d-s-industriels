@@ -1,12 +1,15 @@
 """Recherche documentaire (RAG lexical BM25) dans les rapports produits par la plateforme."""
 
 import argparse
+from collections.abc import Iterator
 from functools import lru_cache
 import json
 import math
 from pathlib import Path
 import re
+from typing import Any
 import unicodedata
+
 
 RACINE = Path(__file__).resolve().parents[2]
 
@@ -28,12 +31,12 @@ MOTS_VIDES = set(
 K1, B = 1.5, 0.75
 
 
-def jetons(texte):
+def jetons(texte: str) -> list[str]:
     texte = unicodedata.normalize("NFKD", texte).encode("ascii", "ignore").decode().lower()
     return [mot for mot in re.findall(r"[a-z0-9]+(?:[.,][0-9]+)?", texte.replace("_", " ")) if mot not in MOTS_VIDES]
 
 
-def aplatir(valeur, prefixe=""):
+def aplatir(valeur: Any, prefixe: str = "") -> Iterator[str]:
     if isinstance(valeur, dict):
         for cle, sous_valeur in valeur.items():
             yield from aplatir(sous_valeur, f"{prefixe}{cle}.")
@@ -44,12 +47,13 @@ def aplatir(valeur, prefixe=""):
         yield f"{prefixe.rstrip('.')} : {json.dumps(valeur, ensure_ascii=False)}"
 
 
-def decouper(chemin, texte):
+def decouper(chemin: str, texte: str) -> list[str]:
     """Markdown : un passage par section. JSON : un passage par groupe de 12 lignes clé-valeur."""
     if chemin.endswith(".json"):
         lignes = list(aplatir(json.loads(texte)))
         return ["\n".join(lignes[i:i + 12]) for i in range(0, len(lignes), 12)]
-    passages, courant = [], []
+    passages: list[str] = []
+    courant: list[str] = []
     for ligne in texte.splitlines():
         if ligne.startswith("#") and courant:
             passages.append("\n".join(courant).strip())
@@ -60,14 +64,15 @@ def decouper(chemin, texte):
 
 
 @lru_cache(maxsize=4)
-def charger_index(racine=RACINE, corpus=tuple(CORPUS)):
-    passages = []
+def charger_index(racine: Path = RACINE, corpus: tuple[str, ...] = tuple(CORPUS)
+                  ) -> tuple[list[dict[str, Any]], dict[str, int], float]:
+    passages: list[dict[str, Any]] = []
     for relatif in corpus:
         chemin = Path(racine) / relatif
         if chemin.exists():
-            for passage in decouper(relatif, chemin.read_text(encoding="utf-8")):
-                passages.append({"source": relatif, "texte": passage, "jetons": jetons(passage)})
-    frequences = {}
+            for texte in decouper(relatif, chemin.read_text(encoding="utf-8")):
+                passages.append({"source": relatif, "texte": texte, "jetons": jetons(texte)})
+    frequences: dict[str, int] = {}
     for passage in passages:
         for mot in set(passage["jetons"]):
             frequences[mot] = frequences.get(mot, 0) + 1
@@ -75,7 +80,8 @@ def charger_index(racine=RACINE, corpus=tuple(CORPUS)):
     return passages, frequences, longueur_moyenne
 
 
-def rechercher(requete, k=3, racine=RACINE, corpus=tuple(CORPUS)):
+def rechercher(requete: str, k: int = 3, racine: Path = RACINE,
+               corpus: tuple[str, ...] = tuple(CORPUS)) -> list[dict[str, Any]]:
     passages, frequences, longueur_moyenne = charger_index(racine, corpus)
     termes = set(jetons(requete))
     total = len(passages)
@@ -94,7 +100,7 @@ def rechercher(requete, k=3, racine=RACINE, corpus=tuple(CORPUS)):
     return resultats[:k]
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("requete")
     parser.add_argument("-k", type=int, default=3)

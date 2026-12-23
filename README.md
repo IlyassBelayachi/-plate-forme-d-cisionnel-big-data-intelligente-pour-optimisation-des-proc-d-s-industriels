@@ -83,7 +83,9 @@ docker compose exec spark python src/serving/agent_procede.py --valider 1 --deci
 - **Outils, en lecture seule :** `consulter_etat` et `comparer_reglages` (Gold dans PostgreSQL), `consulter_reevaluation` (verdict MLflow exporté), `rechercher_documentation` (recherche BM25 dans les rapports de modèle, de qualité, de calibration et de limites).
 - **Ancrage sur nos données :** les chiffres affichés sont construits à partir des sorties d’outils, pas du texte libre du LLM. La mémoire SQLite réinjecte les six derniers échanges de la session.
 - **Garde-fous :** refus des demandes d’écriture, de modification de consigne ou de contournement des instructions ([`garde_fous.py`](src/serving/garde_fous.py)). Chaque question, appel d’outil, refus et validation est journalisé dans `data/agent/journal.jsonl`. Une recommandation n’est jamais appliquée : elle est enregistrée « en attente » jusqu’à la décision d’un opérateur.
-- **Scénario dégradé :** si le LLM ne répond pas, l’agent bascule sur des règles et appelle directement les outils.
+- **Scénarios dégradés :** si le LLM ne répond pas, l’agent bascule sur des règles et appelle directement les outils. Si PostgreSQL ne répond pas, il le dit dans sa réponse au lieu de s’arrêter.
+- **Écart persistant :** en plus de la dérive (3 minutes au-delà du seuil), une minute sous le seuil est signalée si la moyenne de ses 10 dernières minutes dépasse un second seuil calibré sur l’entraînement. Les deux seuils sont dans [`calibration_derive_s1m4.json`](docs/ml/calibration_derive_s1m4.json), régénéré par `python src/serving/calibrer_derive.py data/raw/continuous_factory_process.csv --sortie docs/ml/calibration_derive_s1m4.json`.
+- **Typage :** les modules de l’agent sont annotés et vérifiés par `python -m mypy` (configuration `mypy.ini`, exécuté en CI).
 
 ## Amélioration du modèle
 
