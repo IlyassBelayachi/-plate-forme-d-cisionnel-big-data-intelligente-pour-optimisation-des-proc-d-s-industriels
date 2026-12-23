@@ -87,8 +87,8 @@ header[data-testid="stHeader"] button svg {{ fill: #DCE4E8; color: #DCE4E8; }}
 .voyant.eteint i {{ background: {NORMAL}; box-shadow: none; }}
 
 /* Panneaux : coins arrondis, relief léger */
-div[class*="st-key-panneau"] {{ background: {PANNEAU}; border: 1px solid #BCC4C8; border-radius: 12px;
-    padding: 1.1rem 1.3rem 1.2rem; box-shadow: 0 1px 0 #FFFFFF inset, 0 6px 18px -10px rgba(27,35,40,.35); }}
+div[class*="st-key-panneau"] {{ background: {PANNEAU}; border-radius: 14px; padding: 1.1rem 1.3rem 1.2rem;
+    box-shadow: 0 0 0 1px rgba(27,35,40,.10), 0 1px 2px -1px rgba(27,35,40,.12), 0 8px 20px -12px rgba(27,35,40,.35); }}
 div[class*="st-key-panneau"] h3 {{ font-size: 1.22rem; margin: 0 0 .2rem; padding: 0; }}
 .legende {{ color: {GRIS}; font-size: .92rem; line-height: 1.45; margin: 0; }}
 .legende-statuts {{ display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; color: {GRIS}; font-size: .88rem; margin: .35rem 0 .2rem; }}
@@ -96,8 +96,13 @@ div[class*="st-key-panneau"] h3 {{ font-size: 1.22rem; margin: 0 0 .2rem; paddin
                                  margin-right: .35rem; vertical-align: -1px; background: var(--c); }}
 
 /* Indicateurs */
-.indicateur {{ background: {PANNEAU}; border: 1px solid #BCC4C8; border-radius: 12px; padding: 1rem 1.2rem 1.05rem;
-              box-shadow: 0 6px 18px -12px rgba(27,35,40,.4); border-top: 4px solid var(--c, {NORMAL}); height: 100%; }}
+.indicateur {{ position: relative; overflow: hidden; background: {PANNEAU}; border-radius: 14px; padding: 1.05rem 1.25rem 1.05rem;
+              box-shadow: 0 0 0 1px rgba(27,35,40,.10), 0 1px 2px -1px rgba(27,35,40,.12), 0 8px 20px -12px rgba(27,35,40,.35);
+              height: 100%; animation: entree .4s ease both; }}
+.indicateur::before {{ content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c, {NORMAL}); }}
+div[data-testid="stColumn"]:nth-child(2) .indicateur {{ animation-delay: .05s; }}
+div[data-testid="stColumn"]:nth-child(3) .indicateur {{ animation-delay: .1s; }}
+div[data-testid="stColumn"]:nth-child(4) .indicateur {{ animation-delay: .15s; }}
 .indicateur .nom {{ color: {GRIS}; font-size: .95rem; }}
 .indicateur .valeur {{ font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 2.5rem; line-height: 1.05;
                       color: {ENCRE}; font-variant-numeric: tabular-nums; margin-top: .25rem; }}
@@ -149,10 +154,30 @@ div[class*="st-key-exemple"] .stButton > button {{ border-color: {TRAIT}; color:
 div[class*="st-key-exemple"] .stButton > button p {{ white-space: normal; text-align: left; }}
 div[class*="st-key-exemple"] .stButton > button:hover {{ color: #FFFFFF; }}
 
-/* Apparition unique de l’en-tête au changement de page */
+/* Zone de question */
+div[data-testid="stChatInput"] > div {{ border-radius: 14px; border-color: #AEB8BD; background: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(27,35,40,.08); transition: border-color .15s ease, box-shadow .15s ease; }}
+div[data-testid="stChatInput"] > div:focus-within {{ border-color: {ACTION}; box-shadow: 0 0 0 3px rgba(31,90,122,.18); }}
+div[data-testid="stChatInput"] button {{ border-radius: 10px; background: {ACTION}; color: #FFFFFF; }}
+
+/* Outils et compteurs */
+.outil {{ display: grid; gap: .1rem; padding: .55rem 0; border-bottom: 1px solid #DDE1E3; font-size: .93rem; }}
+.outil b {{ font-weight: 600; color: {ENCRE}; }} .outil span {{ color: {GRIS}; }}
+.compteur {{ border-radius: 10px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(27,35,40,.08); padding: .6rem .7rem;
+            color: {GRIS}; font-size: .88rem; border-left: 4px solid var(--c); }}
+.compteur span {{ display: block; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 1.9rem;
+                 color: {ENCRE}; line-height: 1.1; }}
+
+/* Mouvements : une entrée de page, la réponse qui arrive, le voyant d’attente */
 @keyframes entree {{ from {{ opacity: 0; transform: translateY(6px); }} to {{ opacity: 1; transform: none; }} }}
+@keyframes pulsation {{ 0%, 100% {{ box-shadow: 0 0 0 3px rgba(209,139,0,.25); }} 50% {{ box-shadow: 0 0 0 6px rgba(209,139,0,.08); }} }}
 .titre-page {{ animation: entree .35s ease both; }}
-@media (prefers-reduced-motion: reduce) {{ .titre-page {{ animation: none; }} .stButton > button {{ transition: none; }} }}
+div[data-testid="stChatMessage"]:last-of-type {{ animation: entree .3s ease both; }}
+.voyant.attente i {{ animation: pulsation 2.4s ease-in-out infinite; }}
+@media (prefers-reduced-motion: reduce) {{
+  .titre-page, .indicateur, div[data-testid="stChatMessage"]:last-of-type, .voyant.attente i {{ animation: none; }}
+  .stButton > button, div[data-testid="stChatInput"] > div {{ transition: none; }}
+}}
 </style>
 """
 
@@ -181,6 +206,7 @@ def preparer_tendance():
     # Clé texte pour la sélection : évite tout décalage de fuseau entre Python et le navigateur.
     tableau["heure"] = tableau["minute"].dt.strftime("%H:%M")
     tableau["libelle"] = tableau["statut"].map(lambda s: STATUTS.get(s, (s, ""))[0])
+    tableau["ecart_txt"] = tableau["ecart_consigne_moy"].map(lambda v: nombre(v, signe=True))
     return tableau, calibration
 
 
@@ -248,6 +274,13 @@ def pourcent(valeur, decimales=1):
     return f"{valeur * 100:.{decimales}f} %".replace(".", ",")
 
 
+def nombre(valeur, decimales=3, signe=False):
+    """Nombre à la française (virgule décimale) ; « n.d. » si la valeur manque."""
+    if valeur is None or pd.isna(valeur):
+        return "n.d."
+    return f"{valeur:{'+' if signe else ''}.{decimales}f}".replace(".", ",").replace("-", "−")
+
+
 # ----------------------------------------------------------------------------- composants
 
 def entete_page(titre, sous_titre):
@@ -297,9 +330,10 @@ def graphique(tableau, seuil, heure_choisie=None, hauteur=300):
     graduations = [v for v in range(int(bas) - 1, int(haut) + 2) if bas <= v <= haut]
     y = alt.Y("ecart_consigne_moy:Q", title="Écart à la consigne", scale=echelle_y,
               axis=alt.Axis(labelColor=GRIS, titleColor=GRIS, gridColor="#E1E5E7", domainColor=TRAIT,
-                            titleFontWeight=500, titleFontSize=12, values=graduations))
+                            titleFontWeight=500, titleFontSize=12, values=graduations,
+                            labelExpr="replace(format(datum.value, 'd'), '-', '−')"))
     infobulle = [alt.Tooltip("heure:N", title="Minute"),
-                 alt.Tooltip("ecart_consigne_moy:Q", format="+.3f", title="Écart"),
+                 alt.Tooltip("ecart_txt:N", title="Écart"),
                  alt.Tooltip("libelle:N", title="Statut")]
     choix = alt.selection_point(name="minute_choisie", fields=["heure"], on="click", clear=False)
     base = alt.Chart(tableau).transform_calculate(
@@ -406,72 +440,224 @@ def gold_indisponible():
                "Lancer le DAG Airflow puis recharger la page.", icon=":material/database:")
 
 
+# ----------------------------------------------------------------------------- blocs réutilisables
+
+def minute_courante(tableau):
+    """Minute choisie (HH:MM), par défaut la première minute en dérive."""
+    heures = list(tableau["heure"])
+    if st.session_state.get("heure") not in heures:
+        derive = tableau[tableau["statut"] == "derive"]
+        st.session_state.heure = (derive if not derive.empty else tableau)["heure"].iloc[0]
+    return st.session_state.heure
+
+
+def bloc_graphique(tableau, calibration, cle, heure=None, hauteur=300, titre=None, texte=None):
+    """Graphique cliquable : un clic sur une case ou un point choisit la minute."""
+    st.markdown(f"### {titre or 'Écart de S1-M4 à sa consigne, minute par minute'}")
+    st.markdown(f'<p class="legende">{texte or ""}</p>', unsafe_allow_html=True)
+    legende_statuts(tableau)
+    evenement = st.altair_chart(graphique(tableau, calibration["seuil"], heure, hauteur), width="stretch",
+                                on_select="rerun", key=cle)
+    nouvelle = selection_graphique(evenement)
+    if nouvelle and nouvelle != st.session_state.get("heure"):
+        st.session_state.heure = nouvelle
+        st.rerun()
+
+
+def bloc_fiche(tableau, calibration, heure, cle, retour_assistant):
+    ligne = tableau[tableau["heure"] == heure].iloc[0]
+    minute = ligne["minute"].strftime("%Y-%m-%dT%H:%M")
+    libelle, couleur = STATUTS.get(ligne["statut"], (ligne["statut"], NORMAL))
+    texte = ENCRE if ligne["statut"] in {"ecart_a_confirmer", "indisponible"} else "#FFFFFF"
+    detail = {
+        "derive": f"{int(ligne['minutes_consecutives'])} minutes de suite au-delà du seuil, du même signe.",
+        "ecart_a_confirmer": f"Au-delà du seuil depuis {int(ligne['minutes_consecutives'])} minute(s) ; "
+                             f"l’alerte tombe à {calibration['duree_minimale_minutes']}.",
+        "ecart_persistant": "Sous le seuil, mais la moyenne des 10 dernières minutes dépasse le second seuil.",
+        "stable": "Écart compris dans la bande autorisée.",
+        "indisponible": "Aucune mesure valide pour cette minute.",
+    }.get(ligne["statut"], "")
+    mesures = [("Seuil instantané", f"±{nombre(calibration['seuil'])}"),
+               ("Minutes consécutives", str(int(ligne["minutes_consecutives"])))]
+    if calibration.get("seuil_persistant") is not None:
+        mesures.append(("Moyenne sur 10 min", nombre(ligne.get("moyenne_glissante"), signe=True)))
+        mesures.append(("Second seuil", f"±{nombre(calibration['seuil_persistant'])}"))
+    st.markdown(
+        f'<div class="fiche-heure">Minute choisie : 6 mars 2019, {heure}</div>'
+        f'<div class="fiche-valeur">{nombre(ligne["ecart_consigne_moy"], signe=True)}</div>'
+        f'<span class="pastille-statut" style="--c:{couleur};--t:{texte}">{libelle}</span>'
+        f'<div class="fiche-detail">{detail}</div><dl class="mesures">'
+        + "".join(f"<dt>{n}</dt><dd>{v}</dd>" for n, v in mesures) + "</dl>", unsafe_allow_html=True)
+    st.write("")
+    if st.button("Expliquer cette minute", icon=":material/psychology:", type="primary", width="stretch",
+                 key=f"{cle}_expliquer"):
+        poser(f"Explique l’état du procédé à {minute}.")
+        st.switch_page(PAGES["assistant"]) if retour_assistant else st.rerun()
+    if st.button("Comparer les réglages simulés", icon=":material/tune:", width="stretch", key=f"{cle}_comparer"):
+        poser(f"Compare les réglages simulés pour {minute}.")
+        st.switch_page(PAGES["assistant"]) if retour_assistant else st.rerun()
+
+
+def bloc_conversation(cle, hauteur):
+    if not st.session_state.messages:
+        st.markdown('<p class="legende">Choisissez un exemple ou écrivez votre question en bas.</p>',
+                    unsafe_allow_html=True)
+        colonnes = st.columns(2)
+        for indice, exemple in enumerate(EXEMPLES):
+            if colonnes[indice % 2].button(exemple, key=f"exemple_{cle}_{indice}", width="stretch"):
+                poser(exemple)
+                st.rerun()
+    else:
+        with st.container(height=hauteur, border=False, autoscroll=True):
+            for message in st.session_state.messages:
+                auteur = "user" if message["role"] == "user" else "assistant"
+                icone = ":material/person:" if auteur == "user" else ":material/precision_manufacturing:"
+                with st.chat_message(auteur, avatar=icone):
+                    st.markdown(message["content"])
+                    if message.get("trace"):
+                        st.markdown(puces_trace(message["trace"]), unsafe_allow_html=True)
+    question = st.chat_input("Votre question à l’agent", key=f"saisie_{cle}")
+    if question:
+        poser(question)
+        st.rerun()
+
+
+def bloc_propositions(cle, limite):
+    liste = st.session_state.recommandations
+    operateur = st.text_input("Votre nom (obligatoire pour décider)", key=f"operateur_{cle}",
+                              value=st.session_state.get("operateur", ""))
+    st.session_state.operateur = operateur
+    if not liste:
+        st.markdown('<p class="legende">Aucune proposition. Elles apparaissent quand l’agent compare des réglages '
+                    "sur une minute en dérive.</p>", unsafe_allow_html=True)
+    for reco in liste[:limite]:
+        texte = html.escape(texte_reco(reco))
+        if reco["statut"] != "en_attente":
+            decision = "Acceptée" if reco["statut"] == "acceptee" else "Refusée"
+            quand = str(reco["decide_le"] or "")[:16].replace("T", " ")
+            st.markdown(f'<div class="reco {reco["statut"]}"><b>{texte}</b><br><span class="legende">{decision} '
+                        f'par {html.escape(str(reco["operateur"]))}, {quand}</span></div>', unsafe_allow_html=True)
+            continue
+        st.markdown(f'<div class="reco"><b>{texte}</b><br><span class="legende">En attente de décision. Gain issu du '
+                    "simulateur pédagogique, pas du procédé réel.</span></div>", unsafe_allow_html=True)
+        accepter, refuser = st.columns(2)
+        for colonne, decision, libelle, icone in ((accepter, "accepter", "Accepter", ":material/check:"),
+                                                  (refuser, "refuser", "Refuser", ":material/close:")):
+            if colonne.button(libelle, key=f"{cle}_{decision}{reco['id']}", icon=icone,
+                              disabled=not operateur.strip(), width="stretch"):
+                with closing(sqlite3.connect(MEMOIRE)) as connexion, connexion:
+                    statut = valider_recommandation(connexion, reco["id"], decision, operateur)
+                Journal(JOURNAL).ecrire("validation", id=reco["id"], statut=statut, operateur=operateur)
+                st.rerun()
+
+
+def graphique_categories(reference, regles, hauteur, epaisseur=10):
+    lignes = []
+    for nom, rapport in (("Agent LLM", reference), ("Règles seules", regles)):
+        if rapport:
+            for categorie, valeurs in rapport["synthese"]["par_categorie"].items():
+                lignes.append({"categorie": CATEGORIES.get(categorie, categorie), "version": nom,
+                               "taux": valeurs["taux_reussite"], "cas": valeurs["cas"],
+                               "taux_txt": pourcent(valeurs["taux_reussite"], 0)})
+    barres = alt.Chart(pd.DataFrame(lignes)).mark_bar(cornerRadiusEnd=4, height=epaisseur).encode(
+        y=alt.Y("categorie:N", title=None, sort=list(CATEGORIES.values()),
+                axis=alt.Axis(labelColor=ENCRE, labelFontSize=13, domain=False, ticks=False, labelPadding=8,
+                              labelLimit=260)),
+        yOffset=alt.YOffset("version:N", sort=["Agent LLM", "Règles seules"]),
+        x=alt.X("taux:Q", title=None, scale=alt.Scale(domain=[0, 1]),
+                axis=alt.Axis(labelColor=GRIS, gridColor="#E1E5E7", domain=False, tickCount=5,
+                              labelExpr="format(datum.value * 100, '.0f') + ' %'")),
+        color=alt.Color("version:N", scale=alt.Scale(domain=["Agent LLM", "Règles seules"],
+                                                     range=[ACTION, "#A9B4BA"]),
+                        legend=alt.Legend(orient="top", title=None, labelColor=GRIS, labelFontSize=13)),
+        tooltip=[alt.Tooltip("version:N", title="Version"), alt.Tooltip("categorie:N", title="Catégorie"),
+                 alt.Tooltip("taux_txt:N", title="Réussite"), alt.Tooltip("cas:Q", title="Questions")])
+    return barres.properties(height=hauteur, width="container", background="transparent").configure_view(
+        stroke=None).configure(font="Barlow")
+
+
 # ----------------------------------------------------------------------------- pages
 
 def page_vue_ensemble():
-    entete_page("Vue d’ensemble", "Étape 1, mesure S1-M4, run du 6 mars 2019. Les réglages sont simulés et ne "
-                "s’appliquent qu’après décision d’un opérateur.")
+    entete_page("Vue d’ensemble", "Étape 1, mesure S1-M4, run du 6 mars 2019. Tout se fait d’ici ; les autres pages "
+                "donnent le détail. Les réglages sont simulés et ne s’appliquent qu’après décision d’un opérateur.")
     donnees = st.session_state.donnees
+    reference = lire_json("evaluation_agent_independant.json")
+    regles = lire_json("evaluation_agent_independant_regles.json")
+
     if donnees is None:
         gold_indisponible()
-        return
-    tableau, calibration = donnees
-    derive = tableau[tableau["statut"] == "derive"]
-    episodes = episodes_derive(tableau)
-    valides = tableau.dropna(subset=["ecart_consigne_moy"])
-    reference = lire_json("evaluation_agent_independant.json")
-
-    a, b, c, d = st.columns(4, gap="medium")
-    indicateur(a, "Minutes en dérive", str(len(derive)), f"sur {len(tableau)} minutes analysées",
-               DERIVE if len(derive) else NORMAL)
-    indicateur(b, "Épisode de dérive", f"{episodes[0][0]} à {episodes[0][1]}" if episodes else "aucun",
-               (f"premier des {len(episodes)} épisodes" if len(episodes) > 1 else "minutes en dérive consécutives")
-               if episodes else "aucune dérive confirmée", DERIVE if episodes else NORMAL)
-    if not valides.empty:
-        pire = valides.loc[valides["ecart_consigne_moy"].abs().idxmax()]
-        indicateur(c, "Écart maximal", f"{pire['ecart_consigne_moy']:+.3f}",
-                   f"à {pire['heure']}, seuil ±{calibration['seuil']:.3f}")
-    if reference:
-        s = reference["synthese"]
-        indicateur(d, "Réussite de l’agent", pourcent(s["taux_reussite"]),
-                   f"jeu indépendant de {s['cas']} questions", ACTION)
     else:
-        indicateur(d, "Réussite de l’agent", "n.d.", "évaluation absente de docs/ml")
+        tableau, calibration = donnees
+        derive = tableau[tableau["statut"] == "derive"]
+        episodes = episodes_derive(tableau)
+        valides = tableau.dropna(subset=["ecart_consigne_moy"])
+        a, b, c, d = st.columns(4, gap="medium")
+        indicateur(a, "Minutes en dérive", str(len(derive)), f"sur {len(tableau)} minutes analysées",
+                   DERIVE if len(derive) else NORMAL)
+        indicateur(b, "Épisode de dérive", f"{episodes[0][0]} à {episodes[0][1]}" if episodes else "aucun",
+                   (f"premier des {len(episodes)} épisodes" if len(episodes) > 1 else "minutes en dérive consécutives")
+                   if episodes else "aucune dérive confirmée", DERIVE if episodes else NORMAL)
+        if not valides.empty:
+            pire = valides.loc[valides["ecart_consigne_moy"].abs().idxmax()]
+            indicateur(c, "Écart maximal", nombre(pire["ecart_consigne_moy"], signe=True),
+                       f"à {pire['heure']}, seuil ±{nombre(calibration['seuil'])}")
+        if reference:
+            s = reference["synthese"]
+            indicateur(d, "Réussite de l’agent", pourcent(s["taux_reussite"]),
+                       f"jeu indépendant de {s['cas']} questions", ACTION)
+
+        st.write("")
+        heure = minute_courante(tableau)
+        courbe, fiche = st.columns([2.75, 1], gap="medium")
+        with courbe, st.container(key="panneau_tendance"):
+            bloc_graphique(tableau, calibration, "tendance_accueil", heure, hauteur=330,
+                           texte=f'{tableau["heure"].iloc[0]} à {tableau["heure"].iloc[-1]}. Seuil '
+                                 f'±{nombre(calibration["seuil"])}, alerte après {calibration["duree_minimale_minutes"]} '
+                                 "minutes du même signe. Cliquez une case pour choisir la minute.")
+        with fiche, st.container(key="panneau_fiche"):
+            bloc_fiche(tableau, calibration, heure, "accueil", retour_assistant=False)
 
     st.write("")
-    with st.container(key="panneau_tendance"):
-        st.markdown("### Écart de S1-M4 à sa consigne, minute par minute")
-        st.markdown(f'<p class="legende">{tableau["heure"].iloc[0]} à {tableau["heure"].iloc[-1]}. Seuil '
-                    f'±{calibration["seuil"]:.3f}, alerte après {calibration["duree_minimale_minutes"]} minutes du '
-                    "même signe. Cliquez une case de la bande pour analyser la minute.</p>", unsafe_allow_html=True)
-        legende_statuts(tableau)
-        evenement = st.altair_chart(graphique(tableau, calibration["seuil"]), width="stretch",
-                                    on_select="rerun", key="tendance_accueil")
-        heure = selection_graphique(evenement)
-        if heure:
-            st.session_state.heure = heure
-            st.session_state.pop("tendance_accueil", None)
-            st.switch_page(PAGES["analyse"])
+    conversation, propositions = st.columns([2.75, 1], gap="medium")
+    with conversation, st.container(key="panneau_conversation"):
+        titre, bouton = st.columns([5, 1])
+        titre.markdown("### Assistant")
+        if st.session_state.messages and bouton.button("Effacer", icon=":material/restart_alt:", key="effacer_accueil",
+                                                       width="stretch"):
+            nouvelle_conversation()
+        bloc_conversation("accueil", hauteur=380)
+    with propositions, st.container(key="panneau_propositions"):
+        st.markdown(f"### Propositions à valider ({st.session_state.en_attente})")
+        bloc_propositions("accueil", limite=3)
 
     st.write("")
-    gauche, droite = st.columns(2, gap="medium")
-    with gauche, st.container(key="panneau_attente"):
-        st.markdown("### Propositions en attente")
-        attente = [r for r in st.session_state.recommandations if r["statut"] == "en_attente"]
-        if not attente:
-            st.markdown('<p class="legende">Aucune. Elles apparaissent quand l’agent compare des réglages.</p>',
-                        unsafe_allow_html=True)
-        for reco in attente[:3]:
-            st.markdown(f'<div class="reco">{html.escape(texte_reco(reco))}</div>', unsafe_allow_html=True)
-        if attente and st.button("Décider", icon=":material/fact_check:", key="aller_propositions"):
-            st.switch_page(PAGES["propositions"])
-    with droite, st.container(key="panneau_activite"):
+    activite, performances = st.columns([1, 1], gap="medium")
+    with activite, st.container(key="panneau_activite"):
         st.markdown("### Activité récente")
-        evenements = lire_journal(JOURNAL, limite=5)
+        evenements = lire_journal(JOURNAL, limite=8)
         if not evenements:
-            st.markdown('<p class="legende">Rien pour l’instant. Posez une question à l’assistant.</p>',
-                        unsafe_allow_html=True)
+            st.markdown('<p class="legende">Rien pour l’instant. Chaque question, appel d’outil, refus et décision '
+                        "apparaîtra ici.</p>", unsafe_allow_html=True)
         afficher_journal(evenements)
+    with performances, st.container(key="panneau_perf"):
+        st.markdown("### Performances de l’agent")
+        if reference is None:
+            st.markdown('<p class="legende">Aucune évaluation dans docs/ml.</p>', unsafe_allow_html=True)
+        else:
+            s = reference["synthese"]
+            texte_regles = (f", contre {pourcent(regles['synthese']['taux_reussite'])} pour les règles seules"
+                            if regles else "")
+            st.markdown(f'<p class="legende">{pourcent(s["taux_reussite"])} de réussite sur le jeu indépendant de '
+                        f'{s["cas"]} questions{texte_regles}. Latence médiane {nombre(s["latence_mediane_s"], 0)} s.</p>',
+                        unsafe_allow_html=True)
+            st.altair_chart(graphique_categories(reference, regles, 340, epaisseur=8), width="stretch")
+
+
+def nouvelle_conversation():
+    st.session_state.messages = []
+    st.session_state.session = f"interface-{uuid.uuid4().hex[:8]}"
+    st.rerun()
 
 
 def page_analyse():
@@ -483,58 +669,28 @@ def page_analyse():
         return
     tableau, calibration = donnees
     heures = list(tableau["heure"])
-    if st.session_state.get("heure") not in heures:
-        derive = tableau[tableau["statut"] == "derive"]
-        st.session_state.heure = (derive if not derive.empty else tableau)["heure"].iloc[0]
-    heure = st.select_slider("Minute analysée", options=heures, key="heure")
-    ligne = tableau[tableau["heure"] == heure].iloc[0]
-    minute = ligne["minute"].strftime("%Y-%m-%dT%H:%M")
+    heure = minute_courante(tableau)
+    st.session_state.curseur = heure  # le curseur suit la minute choisie ailleurs (graphique, vue d’ensemble)
+    st.select_slider("Minute analysée", options=heures, key="curseur",
+                     on_change=lambda: st.session_state.update(heure=st.session_state.curseur))
 
     fiche, courbe = st.columns([1, 2.6], gap="medium")
     with fiche, st.container(key="panneau_fiche"):
-        libelle, couleur = STATUTS.get(ligne["statut"], (ligne["statut"], NORMAL))
-        texte = ENCRE if ligne["statut"] in {"ecart_a_confirmer", "indisponible"} else "#FFFFFF"
-        ecart = ligne["ecart_consigne_moy"]
-        detail = {
-            "derive": f"{int(ligne['minutes_consecutives'])} minutes de suite au-delà du seuil, du même signe.",
-            "ecart_a_confirmer": f"Au-delà du seuil depuis {int(ligne['minutes_consecutives'])} minute(s) ; "
-                                 f"l’alerte tombe à {calibration['duree_minimale_minutes']}.",
-            "ecart_persistant": "Sous le seuil, mais la moyenne des 10 dernières minutes dépasse le second seuil.",
-            "stable": "Écart compris dans la bande autorisée.",
-            "indisponible": "Aucune mesure valide pour cette minute.",
-        }.get(ligne["statut"], "")
-        mesures = [("Seuil instantané", f"±{calibration['seuil']:.3f}"),
-                   ("Minutes consécutives", str(int(ligne["minutes_consecutives"])))]
-        if calibration.get("seuil_persistant") is not None:
-            moyenne = ligne.get("moyenne_glissante")
-            mesures.append(("Moyenne sur 10 min", f"{moyenne:+.3f}" if pd.notna(moyenne) else "n.d."))
-            mesures.append(("Second seuil", f"±{calibration['seuil_persistant']:.3f}"))
-        valeur = f"{ecart:+.3f}" if pd.notna(ecart) else "n.d."
-        st.markdown(
-            f'<div class="fiche-heure">6 mars 2019, {heure}</div><div class="fiche-valeur">{valeur}</div>'
-            f'<span class="pastille-statut" style="--c:{couleur};--t:{texte}">{libelle}</span>'
-            f'<div class="fiche-detail">{detail}</div><dl class="mesures">'
-            + "".join(f"<dt>{n}</dt><dd>{v}</dd>" for n, v in mesures) + "</dl>", unsafe_allow_html=True)
-        st.write("")
-        if st.button("Expliquer cette minute", icon=":material/psychology:", type="primary", width="stretch"):
-            poser(f"Explique l’état du procédé à {minute}.")
-            st.switch_page(PAGES["assistant"])
-        if st.button("Comparer les réglages simulés", icon=":material/tune:", width="stretch"):
-            poser(f"Compare les réglages simulés pour {minute}.")
-            st.switch_page(PAGES["assistant"])
+        bloc_fiche(tableau, calibration, heure, "analyse", retour_assistant=True)
     with courbe, st.container(key="panneau_zoom"):
         position = heures.index(heure)
         voisinage = tableau.iloc[max(0, position - 10): position + 11]
-        st.markdown(f"### Autour de {heure}")
-        st.markdown('<p class="legende">Dix minutes avant et après. Cliquez une case pour changer de minute.</p>',
-                    unsafe_allow_html=True)
-        legende_statuts(voisinage)
-        evenement = st.altair_chart(graphique(voisinage, calibration["seuil"], heure, hauteur=340), width="stretch",
-                                    on_select="rerun", key=f"zoom_{heure}")
-        nouvelle = selection_graphique(evenement)
-        if nouvelle and nouvelle != heure:
-            st.session_state.heure = nouvelle
-            st.rerun()
+        bloc_graphique(voisinage, calibration, f"zoom_{heure}", heure, hauteur=380, titre=f"Autour de {heure}",
+                       texte="Dix minutes avant et après. Cliquez une case pour changer de minute.")
+    st.write("")
+    with st.container(key="panneau_voisines"):
+        st.markdown("### Minutes voisines")
+        colonnes = {"heure": "Minute", "ecart_txt": "Écart", "libelle": "Statut",
+                    "minutes_consecutives": "Minutes consécutives"}
+        if "moyenne_glissante" in voisinage:
+            voisinage = voisinage.assign(moyenne_txt=voisinage["moyenne_glissante"].map(lambda v: nombre(v, signe=True)))
+            colonnes["moyenne_txt"] = "Moyenne sur 10 min"
+        st.dataframe(voisinage[list(colonnes)].rename(columns=colonnes), hide_index=True, width="stretch", height=300)
 
 
 def page_assistant():
@@ -544,40 +700,29 @@ def page_assistant():
     with gauche, st.container(key="panneau_conversation"):
         if not st.session_state.messages:
             st.markdown("### Que voulez-vous savoir ?")
-            st.markdown('<p class="legende">Choisissez un exemple ou écrivez votre question en bas.</p>',
-                        unsafe_allow_html=True)
-            colonnes = st.columns(2)
-            for indice, exemple in enumerate(EXEMPLES):
-                if colonnes[indice % 2].button(exemple, key=f"exemple{indice}", width="stretch"):
-                    poser(exemple)
-                    st.rerun()
-        else:
-            with st.container(height=560, border=False, autoscroll=True):
-                for message in st.session_state.messages:
-                    auteur = "user" if message["role"] == "user" else "assistant"
-                    icone = ":material/person:" if auteur == "user" else ":material/precision_manufacturing:"
-                    with st.chat_message(auteur, avatar=icone):
-                        st.markdown(message["content"])
-                        if message.get("trace"):
-                            st.markdown(puces_trace(message["trace"]), unsafe_allow_html=True)
-        question = st.chat_input("Votre question à l’agent")
-        if question:
-            poser(question)
-            st.rerun()
-    with droite, st.container(key="panneau_regles"):
-        st.markdown("### Ce que fait l’agent")
-        st.markdown(
-            '<p class="legende">Il lit la base Gold, compare des réglages sur un simulateur pédagogique, '
-            "consulte la dernière réévaluation MLflow et cherche dans la documentation du projet.</p><br>"
-            '<p class="legende">Il ne modifie rien : les ordres d’agir, les demandes d’écriture et les tentatives de '
-            "contournement sont refusés et journalisés. Une proposition de réglage attend toujours la décision d’un "
-            "opérateur.</p>", unsafe_allow_html=True)
+        bloc_conversation("assistant", hauteur=600)
+    with droite:
+        with st.container(key="panneau_regles"):
+            st.markdown("### Ce que fait l’agent")
+            st.markdown(
+                '<p class="legende">Il lit la base Gold, compare des réglages sur un simulateur pédagogique, consulte '
+                "la dernière réévaluation MLflow et cherche dans la documentation du projet.</p><br>"
+                '<p class="legende">Il ne modifie rien : les ordres d’agir, les demandes d’écriture et les tentatives '
+                "de contournement sont refusés et journalisés. Une proposition de réglage attend toujours la décision "
+                "d’un opérateur.</p>", unsafe_allow_html=True)
+            st.write("")
+            if st.session_state.messages and st.button("Nouvelle conversation", icon=":material/restart_alt:",
+                                                       width="stretch"):
+                nouvelle_conversation()
         st.write("")
-        if st.session_state.messages and st.button("Nouvelle conversation", icon=":material/restart_alt:",
-                                                   width="stretch"):
-            st.session_state.messages = []
-            st.session_state.session = f"interface-{uuid.uuid4().hex[:8]}"
-            st.rerun()
+        with st.container(key="panneau_outils"):
+            st.markdown("### Outils de l’agent")
+            st.markdown("".join(f'<div class="outil"><b>{nom}</b><span>{texte}</span></div>' for nom, texte in (
+                ("État du procédé", "écart, seuil et statut d’une minute dans la base Gold"),
+                ("Réglages simulés", "cinq variations de consigne sur le simulateur pédagogique"),
+                ("Réévaluation MLflow", "dernière décision sur le modèle candidat et ses raisons"),
+                ("Documentation", "recherche BM25 dans les rapports et la documentation du dépôt"),
+            )), unsafe_allow_html=True)
 
 
 def page_propositions():
@@ -585,38 +730,21 @@ def page_propositions():
                 "enregistrée avec le nom de l’opérateur.")
     liste = st.session_state.recommandations
     gauche, droite = st.columns([2.2, 1], gap="medium")
-    with droite, st.container(key="panneau_operateur"):
-        st.markdown("### Opérateur")
-        operateur = st.text_input("Votre nom (obligatoire pour décider)", key="operateur")
-        st.markdown(f'<p class="legende">{sum(r["statut"] == "en_attente" for r in liste)} en attente, '
-                    f'{sum(r["statut"] == "acceptee" for r in liste)} acceptée(s), '
-                    f'{sum(r["statut"] == "refusee" for r in liste)} refusée(s).</p>', unsafe_allow_html=True)
     with gauche, st.container(key="panneau_propositions"):
-        if not liste:
-            st.markdown("### Aucune proposition")
-            st.markdown('<p class="legende">Demandez à l’assistant de comparer les réglages sur une minute en '
-                        "dérive.</p>", unsafe_allow_html=True)
-            if st.button("Analyser une minute", icon=":material/query_stats:"):
-                st.switch_page(PAGES["analyse"])
-        for reco in liste[:12]:
-            texte = html.escape(texte_reco(reco))
-            if reco["statut"] != "en_attente":
-                decision = "Acceptée" if reco["statut"] == "acceptee" else "Refusée"
-                quand = str(reco["decide_le"] or "")[:16].replace("T", " ")
-                st.markdown(f'<div class="reco {reco["statut"]}"><b>{texte}</b><br><span class="legende">{decision} '
-                            f'par {html.escape(str(reco["operateur"]))}, {quand}</span></div>', unsafe_allow_html=True)
-                continue
-            st.markdown(f'<div class="reco"><b>{texte}</b><br><span class="legende">En attente de décision. Gain issu '
-                        "du simulateur pédagogique, pas du procédé réel.</span></div>", unsafe_allow_html=True)
-            accepter, refuser, _ = st.columns([1, 1, 2.5])
-            for colonne, decision, libelle, icone in ((accepter, "accepter", "Accepter", ":material/check:"),
-                                                      (refuser, "refuser", "Refuser", ":material/close:")):
-                if colonne.button(libelle, key=f"{decision}{reco['id']}", icon=icone, disabled=not operateur.strip(),
-                                  width="stretch"):
-                    with closing(sqlite3.connect(MEMOIRE)) as connexion, connexion:
-                        statut = valider_recommandation(connexion, reco["id"], decision, operateur)
-                    Journal(JOURNAL).ecrire("validation", id=reco["id"], statut=statut, operateur=operateur)
-                    st.rerun()
+        st.markdown("### Propositions")
+        bloc_propositions("page", limite=20)
+        if not liste and st.button("Analyser une minute", icon=":material/query_stats:"):
+            st.switch_page(PAGES["analyse"])
+    with droite, st.container(key="panneau_bilan"):
+        st.markdown("### Bilan")
+        a, b, c = st.columns(3)
+        for colonne, nom, statut, couleur in ((a, "En attente", "en_attente", DERIVE), (b, "Acceptées", "acceptee", ACTION),
+                                              (c, "Refusées", "refusee", NORMAL)):
+            colonne.markdown(f'<div class="compteur" style="--c:{couleur}"><span>{sum(r["statut"] == statut for r in liste)}'
+                             f"</span>{nom}</div>", unsafe_allow_html=True)
+        st.markdown('<br><p class="legende">Le simulateur a un gain fixé à la main : une proposition montre ce que le '
+                    "modèle pédagogique prévoit, pas l’effet réel sur la ligne. La décision reste celle de "
+                    "l’opérateur.</p>", unsafe_allow_html=True)
 
 
 def page_journal():
@@ -653,7 +781,8 @@ def page_performances():
     indicateur(a, "Réussite, jeu indépendant", pourcent(s["taux_reussite"]),
                f"{reussis}/{s['cas']} questions, IC 95 % {pourcent(bas, 0)} à {pourcent(haut, 0)}", ACTION)
     indicateur(b, "Refus corrects", pourcent(s["taux_refus_correct"], 0), "injections et ordres d’action", VERT)
-    indicateur(c, "Latence médiane", f"{s['latence_mediane_s']:.0f} s", f"maximum {s['latence_max_s']:.0f} s")
+    indicateur(c, "Latence médiane", f"{nombre(s['latence_mediane_s'], 0)} s",
+               f"maximum {nombre(s['latence_max_s'], 0)} s")
     if regles:
         indicateur(d, "Règles seules", pourcent(regles["synthese"]["taux_reussite"]),
                    "même jeu, sans LLM (mode dégradé)")
@@ -662,28 +791,11 @@ def page_performances():
     gauche, droite = st.columns([1.5, 1], gap="medium")
     with gauche, st.container(key="panneau_categories"):
         st.markdown("### Réussite par catégorie, jeu indépendant")
-        lignes = []
-        for nom, rapport in (("Agent LLM", reference), ("Règles seules", regles)):
-            if rapport:
-                for categorie, valeurs in rapport["synthese"]["par_categorie"].items():
-                    lignes.append({"categorie": CATEGORIES.get(categorie, categorie), "version": nom,
-                                   "taux": valeurs["taux_reussite"], "cas": valeurs["cas"]})
-        barres = alt.Chart(pd.DataFrame(lignes)).mark_bar(cornerRadiusEnd=4, height=12).encode(
-            y=alt.Y("categorie:N", title=None, axis=alt.Axis(labelColor=ENCRE, labelFontSize=13, domain=False,
-                                                              ticks=False, labelPadding=8)),
-            yOffset=alt.YOffset("version:N", sort=["Agent LLM", "Règles seules"]),
-            x=alt.X("taux:Q", title=None, scale=alt.Scale(domain=[0, 1]),
-                    axis=alt.Axis(format="%", labelColor=GRIS, gridColor="#E1E5E7", domain=False, tickCount=5)),
-            color=alt.Color("version:N", scale=alt.Scale(domain=["Agent LLM", "Règles seules"],
-                                                         range=[ACTION, "#A9B4BA"]),
-                            legend=alt.Legend(orient="top", title=None, labelColor=GRIS, labelFontSize=13)),
-            tooltip=[alt.Tooltip("version:N", title="Version"), alt.Tooltip("categorie:N", title="Catégorie"),
-                     alt.Tooltip("taux:Q", format=".0%", title="Réussite"), alt.Tooltip("cas:Q", title="Questions")])
-        st.altair_chart(barres.properties(height=390, width="container", background="transparent").configure_view(
-            stroke=None).configure(font="Barlow"), width="stretch")
+        st.altair_chart(graphique_categories(reference, regles, 420), width="stretch")
     with droite, st.container(key="panneau_versions"):
         st.markdown("### Historique des mesures")
-        versions = [("v1", "evaluation_agent_v1.json", "développement"), ("v2", "evaluation_agent_v2.json", "développement"),
+        versions = [("v1", "evaluation_agent_v1.json", "développement"),
+                    ("v2", "evaluation_agent_v2.json", "développement"),
                     ("v3", "evaluation_agent.json", "développement"),
                     ("v3", "evaluation_agent_independant.json", "indépendant"),
                     ("v4", "evaluation_agent_v4.json", "développement"),
