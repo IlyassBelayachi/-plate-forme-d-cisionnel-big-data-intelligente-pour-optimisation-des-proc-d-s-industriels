@@ -6,10 +6,42 @@ toolbarMode = "viewer"
 
 [server]
 headless = true
+# Sert src/serving/static/ (polices Barlow embarquées) : la console fonctionne sans Internet.
+enableStaticServing = true
 
 [theme]
 base = "light"
-primaryColor = "#2E5E7E"
-backgroundColor = "#D8DBD8"
-secondaryBackgroundColor = "#EEF0EE"
-textColor = "#1F2629"
+primaryColor = "#1F5A7A"
+backgroundColor = "#C9CED1"
+secondaryBackgroundColor = "#F1F3F3"
+textColor = "#1B2328"
+borderColor = "#A9B1B5"
+baseRadius = "3px"
+font = "Barlow, system-ui, sans-serif"
+headingFont = "'Barlow Semi Condensed', Barlow, sans-serif"
+codeFont = "monospace"
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/polices/barlow-latin-400-normal.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/polices/barlow-latin-500-normal.woff2"
+weight = 500
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/polices/barlow-latin-600-normal.woff2"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Barlow Semi Condensed"
+url = "app/static/polices/barlow-semi-condensed-latin-500-normal.woff2"
+weight = 500
+
+[[theme.fontFaces]]
+family = "Barlow Semi Condensed"
+url = "app/static/polices/barlow-semi-condensed-latin-600-normal.woff2"
+weight = 600
