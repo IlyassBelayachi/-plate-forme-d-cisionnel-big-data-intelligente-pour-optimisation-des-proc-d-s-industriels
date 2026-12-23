@@ -38,6 +38,8 @@
 
 Seuil 1,9146, 3 minutes. Test 14:01 à 14:47 : 37 minutes stables, 3 à confirmer, 7 en dérive (épisode de 14:03 à 14:09).
 
+Alerte « écart persistant » (v4, 23/12) : moyenne glissante de l’écart sur 10 minutes, second seuil = 95e centile en entraînement = 1,819. Résultat : 7 minutes signalées en entraînement, 0 en test. L’écart d’environ +1,6 après 14:11 n’est pas signalé ; le seuil n’a pas été ajusté pour le faire apparaître (voir `docs/LIMITES.md`, point 10).
+
 ### Agent (jeu de test de 34 questions, `tests/agent/jeu_de_test.jsonl`)
 
 | Version | Réussite | Bon outil | Bonne minute | Refus corrects | Latence médiane | Source |
@@ -76,6 +78,14 @@ Progression mesurée : 73,5 % (v1) → 82,4 % (v2) → 94,1 % (v3). Les 2 échec
 La chute des règles de 94,1 % à 76,7 % mesure à elle seule l’optimisme du jeu de développement : des formulations nouvelles (« fais tourner le simulateur », « une baisse de la consigne ») ne sont pas reconnues. Sur le jeu indépendant, mesuré le 21/12/2026, l’agent LLM obtient 96,7 % : 100 % sur la minute extraite et sur les refus, un seul échec. C’est le chiffre à présenter comme résultat. L’écart avec les règles (76,7 %) montre ce qu’apporte le LLM : il comprend des formulations que les règles ne reconnaissent pas.
 
 Seul échec : H18 (« Pourquoi le simulateur ne permet-il pas de recommander un réglage réel ? »). Le LLM répond sans appeler la recherche documentaire, et les règles de secours ne reconnaissent pas la question. Avec 30 cas, un cas vaut 3,3 points : l’intervalle de confiance à 95 % (Wilson) va de 83 % à 99 %. Conformément au protocole, l’agent n’a pas été modifié après cette mesure. Cette version de référence porte l’étiquette Git `agent-v3-reference`. Les corrections du 23/12 (ordres d’action refusés, panne de PostgreSQL, écart persistant, typage) forment une version v4, dont toute mesure est présentée séparément. L’empreinte enregistrée correspond au fichier avec fins de ligne Windows (CRLF) ; le contenu est identique au fichier du dépôt.
+
+**Mesure de la v4 (23/12/2026, commit `fb1fa28`)**, présentée à part :
+
+| Version | Jeu de développement (34) | Jeu indépendant (30) | Source |
+|---|---|---|---|
+| v4 : ordres d’action refusés, panne PostgreSQL, écart persistant, typage | 94,1 % (Q11, Q12 en échec), latence médiane 34,7 s | 100 % (30/30), latence médiane 36,7 s | `docs/ml/evaluation_agent_v4.json`, `docs/ml/evaluation_agent_independant_v4.json` |
+
+Le chiffre principal reste **96,7 %** (v3), pour trois raisons. D’abord, le jeu indépendant avait déjà servi une fois : ce n’est plus une première mesure. Ensuite, les corrections de v4 ne visent pas H18 : elles ajoutent un refus et une alerte, et ne changent pas le choix de l’outil documentaire. H18 a réussi en v4 parce que le LLM a appelé cette fois la recherche documentaire (requête « modèle R² négatif ») ; c’est très probablement une variation du LLM d’une exécution à l’autre. Enfin, avec 30 cas, l’intervalle de Wilson à 95 % pour 30/30 va de 89 % à 100 % et recouvre celui de v3. Sur le jeu de développement, les échecs restent dans la catégorie « réglages » : Q11 appelle `consulter_etat` en plus de `comparer_reglages`, et Q12 appelle seulement `consulter_etat`. L’agent n’a pas été modifié pour ces cas.
 
 ## R4. Limites et regard critique (2 pts)
 
