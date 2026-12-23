@@ -1,4 +1,4 @@
-"""Crée ou met à jour les six cartes et le tableau métier dans Metabase."""
+"""Crée ou met à jour les cartes et le tableau métier dans Metabase (lecture seule via lecteur_restitution)."""
 
 import json
 import os
@@ -15,6 +15,8 @@ CARTES = [
     ("Mesure S1-M4 par segment matière", "bar", "material_segment", ["cible_moy"]),
     ("Performance des modèles", "table", None, []),
     ("Contrôles qualité réussis", "scalar", None, []),
+    ("Réconciliation Lambda batch + flux", "table", None, []),
+    ("Catalogue des données", "table", None, []),
 ]
 
 
@@ -47,8 +49,9 @@ def main():
         base = api("POST", "database", {
             "name": "Procédé industriel", "engine": "postgres",
             "details": {"host": "postgres", "port": 5432, "dbname": "bigdata",
-                        "user": os.environ.get("POSTGRES_USER", "bigdata"),
-                        "password": os.environ["POSTGRES_PASSWORD"], "ssl": False},
+                        "user": os.environ.get("METABASE_PG_USER", "lecteur_restitution"),
+                        "password": os.environ.get("POSTGRES_LECTEUR_PASSWORD") or os.environ["POSTGRES_PASSWORD"],
+                        "ssl": False},
             "is_full_sync": True,
         }, session)
 
@@ -91,7 +94,7 @@ def main():
         api("PUT", route, {"dashcards": [*tableau["dashcards"], *nouvelles]}, session)
     tableau = api("GET", route, session=session)
     if not {c["id"] for c in cartes}.issubset({c["card_id"] for c in tableau["dashcards"]}):
-        raise RuntimeError("Le tableau Metabase ne contient pas les six cartes.")
+        raise RuntimeError(f"Le tableau Metabase ne contient pas les {len(cartes)} cartes.")
     print(json.dumps({"tableau": URL + f"/dashboard/{tableau['id']}", "cartes": cartes}, ensure_ascii=False, indent=2))
 
 

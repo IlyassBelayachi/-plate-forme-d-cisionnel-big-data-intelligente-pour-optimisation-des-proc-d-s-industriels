@@ -2,10 +2,14 @@
 PostgreSQL (table stream_metrics) pour la supervision temps reel dans Grafana."""
 import argparse
 import os
+import sys
 import time
 
 import psycopg2
 from confluent_kafka import Consumer, KafkaException, TopicPartition
+
+sys.path.append("/app/src")
+from governance.catalogue import appliquer_droits, mot_de_passe_lecteur  # noqa: E402
 
 
 def connexion():
@@ -34,6 +38,7 @@ def main():
     cur = con.cursor()
     cur.execute("""CREATE TABLE IF NOT EXISTS stream_metrics (
                        ts timestamptz DEFAULT now(), topic text, messages_total bigint)""")
+    appliquer_droits(cur, mot_de_passe_lecteur())  # Grafana lit stream_metrics en lecture seule
     debut = time.time()
     print(f"Supervision du topic {a.topic} toutes les {a.intervalle} s (Ctrl+C pour arreter)", flush=True)
     try:
