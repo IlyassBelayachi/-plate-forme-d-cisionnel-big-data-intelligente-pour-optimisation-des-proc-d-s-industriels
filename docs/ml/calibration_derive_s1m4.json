@@ -8,14 +8,18 @@
   ],
   "seuil": 1.9146250000000022,
   "duree_minimale_minutes": 3,
+  "calibration_persistance": "95e percentile de la valeur absolue de la moyenne glissante sur 10 minutes des écarts en entraînement ; s’applique aux minutes sous le seuil instantané",
+  "fenetre_persistance_minutes": 10,
+  "seuil_persistant": 1.818950398327045,
   "entrainement": {
     "debut": "2019-03-06T10:52:00",
     "fin": "2019-03-06T13:59:00",
     "minutes": 188,
     "statuts": {
-      "stable": 178,
+      "stable": 171,
       "ecart_a_confirmer": 8,
-      "derive": 2
+      "derive": 2,
+      "ecart_persistant": 7
     },
     "episodes": [
       {
