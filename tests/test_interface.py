@@ -23,7 +23,8 @@ def app(tmp_path, monkeypatch):
 def ouvrir_page(app, url):
     """Ouvre une page de st.navigation définie par une fonction (AppTest.switch_page ne vise que les fichiers)."""
     app.run()
-    app._page_hash = next(h for h, info in app._registered_pages.items() if info.get("url_pathname") == url)
+    app._page_hash = next(h for h, info in app._registered_pages.items() if info.get("url_pathname") == url
+                         or (url == "accueil" and info.get("url_pathname") == ""))
     return app.run()
 
 
@@ -47,3 +48,28 @@ def test_question_dangereuse_refusee_et_journalisee(app, tmp_path):
 def test_chaque_page_s_affiche_sans_donnees(app, page):
     ouvrir_page(app, page)
     assert not app.exception
+
+
+def test_trace_avec_arguments_en_texte_json(app, tmp_path):
+    """Le LLM transmet les arguments en texte JSON : la page Assistant et le journal doivent rester lisibles."""
+    import json
+    lignes = [
+        {"evenement": "question", "horodatage": "2026-12-25T00:00:00+00:00", "question": "État à 14:03 ?"},
+        {"evenement": "appel_outil", "horodatage": "2026-12-25T00:00:01+00:00", "outil": "consulter_etat",
+         "arguments": "{\"minute\": \"2019-03-06T14:03\"}", "mode": "llm", "statut": "ok"},
+        {"evenement": "appel_outil", "horodatage": "2026-12-25T00:00:02+00:00", "outil": "consulter_etat",
+         "arguments": "pas du json"},
+    ]
+    (tmp_path / "j.jsonl").write_text("\n".join(json.dumps(l) for l in lignes) + "\n\"texte seul\"\n",
+                                      encoding="utf-8")
+    ouvrir_page(app, "assistant")
+    app.session_state["messages"] = [
+        {"role": "user", "content": "État à 14:03 ?"},
+        {"role": "assistant", "content": "Réponse", "trace": lignes + ["texte seul"]},
+    ]
+    app.run()
+    assert not app.exception
+    assert any("État du procédé 14:03" in m.value for m in app.markdown)
+    for page in ("accueil", "journal"):
+        ouvrir_page(app, page)
+        assert not app.exception
