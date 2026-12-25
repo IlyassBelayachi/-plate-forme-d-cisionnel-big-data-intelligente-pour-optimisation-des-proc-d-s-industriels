@@ -231,6 +231,11 @@ def recommandations():
         return recommandations_detaillees(connexion)
 
 
+def journal_recent(limite):
+    """Derniers événements du journal ; une ligne qui n’est pas un objet JSON est ignorée."""
+    return [e for e in lire_journal(JOURNAL, limite=limite) if isinstance(e, dict)]
+
+
 def lire_nouveaux_evenements(depuis):
     """Événements du journal écrits après la ligne `depuis` (trace des outils appelés pour une question)."""
     if not JOURNAL.exists():
@@ -240,9 +245,11 @@ def lire_nouveaux_evenements(depuis):
     evenements = []
     for ligne in lignes[depuis:]:
         try:
-            evenements.append(json.loads(ligne))
+            evenement = json.loads(ligne)
         except ValueError:
             continue
+        if isinstance(evenement, dict):
+            evenements.append(evenement)
     return evenements, len(lignes)
 
 
@@ -372,13 +379,26 @@ def selection_graphique(evenement):
     return selection[0].get("heure") if selection else None
 
 
+def arguments_outil(evenement):
+    """Arguments d’un appel d’outil journalisé : dictionnaire en mode règles, texte JSON quand ils viennent du LLM."""
+    arguments = evenement.get("arguments")
+    if isinstance(arguments, str):
+        try:
+            arguments = json.loads(arguments)
+        except ValueError:
+            return {}
+    return arguments if isinstance(arguments, dict) else {}
+
+
 def puces_trace(evenements):
     """Outils réellement appelés pour cette réponse, d’après le journal (rien n’est déduit du texte du LLM)."""
     puces = []
     for evenement in evenements:
+        if not isinstance(evenement, dict):
+            continue
         nom = evenement.get("evenement")
         if nom == "appel_outil":
-            minute = (evenement.get("arguments") or {}).get("minute")
+            minute = arguments_outil(evenement).get("minute")
             texte = OUTILS.get(evenement.get("outil"), evenement.get("outil", "outil"))
             texte += f" {minute[11:16]}" if isinstance(minute, str) and len(minute) >= 16 else ""
             classe = "degrade" if evenement.get("mode") in {"degrade", "secours_regles"} else ""
@@ -394,6 +414,8 @@ def puces_trace(evenements):
 
 def afficher_journal(evenements):
     for evenement in evenements:
+        if not isinstance(evenement, dict):
+            continue
         heure = evenement.get("horodatage", "")[11:19]
         nom = evenement.get("evenement", "")
         detail = evenement.get("outil") or evenement.get("motif") or evenement.get("question") \
@@ -635,7 +657,7 @@ def page_vue_ensemble():
     activite, performances = st.columns([1, 1], gap="medium")
     with activite, st.container(key="panneau_activite"):
         st.markdown("### Activité récente")
-        evenements = lire_journal(JOURNAL, limite=8)
+        evenements = journal_recent(limite=8)
         if not evenements:
             st.markdown('<p class="legende">Rien pour l’instant. Chaque question, appel d’outil, refus et décision '
                         "apparaîtra ici.</p>", unsafe_allow_html=True)
@@ -750,7 +772,7 @@ def page_propositions():
 def page_journal():
     entete_page("Journal des actions", "Chaque question, appel d’outil, refus et décision, horodaté en UTC, tel "
                 "qu’écrit dans data/agent/journal.jsonl.")
-    evenements = lire_journal(JOURNAL, limite=300)
+    evenements = journal_recent(limite=300)
     with st.container(key="panneau_journal"):
         types = sorted({e.get("evenement", "") for e in evenements})
         choix = st.pills("Filtrer par type", [LIBELLES.get(t, t) for t in types], selection_mode="multi",
